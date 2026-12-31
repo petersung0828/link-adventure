@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版45</title>
+<title>林克大冒險 新版46</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -494,6 +494,18 @@ body:has(#xmOv[style*="flex"]) :is(#chapterSelect,#diffSelect)>h2{visibility:hid
 .fn-big{width:97%;max-width:740px;margin:0 auto 7px;display:block;font:900 17px LinkIcon,'Noto Sans TC',sans-serif;padding:9px;border-radius:13px;border:2px solid #ffe9a0;background:linear-gradient(90deg,#c8408a,#7a48d8 50%,#2a90c8);color:#fff;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.7)}.fn-big:hover{filter:brightness(1.15)}
 .fz-g{display:grid;grid-template-columns:repeat(8,1fr)!important;gap:4px}.fz-g span{background:rgba(10,14,36,.8);border-radius:8px;text-align:center;padding:2px 0}.mn-b .fz-g img{width:28px;height:28px;filter:brightness(0) opacity(.45)}.fz-g .on img{filter:none}.fz-g small{display:block;font-size:9.5px;color:#aab4d8;white-space:nowrap}.fz-g .on small{color:#ffe9bd}
 .fn-up{margin:3px auto 0!important;padding:4px 14px!important;height:auto!important;display:block;font-size:13px!important}#xmOv .fn-g{grid-template-columns:repeat(5,1fr);gap:7px}#xmOv .fn-k small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+/* 新版46：選單太高時可以上下捲、隨時都按得到的全螢幕鈕、難度按鈕 */
+#overlay{justify-content:safe center!important;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9a545 rgba(10,16,36,.5)}
+#overlay>*{flex:none}
+#chapterSelect{justify-content:flex-start!important}
+#xmOv,#lanOv,#modeSelectScreen,#storyNameScreen,#nameScreen{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9a545 rgba(10,16,36,.5)}
+#bigFix{position:fixed;left:8px;top:6px;z-index:700;padding:5px 12px;border-radius:11px;border:1.5px solid #d9a545;background:linear-gradient(180deg,#2c3d78,#141d42);color:#ffe9bd;font:800 13px LinkIcon,"Noto Sans TC",sans-serif;cursor:pointer;box-shadow:0 3px 9px rgba(0,0,0,.5);opacity:.92}
+#bigFix:hover{opacity:1;filter:brightness(1.2)}
+body.big #bigFix{opacity:.4;padding:3px 9px;font-size:11px;top:2px;left:2px}body.big #bigFix:hover{opacity:1}
+@media(max-width:900px){#bigFix{font-size:11px;padding:4px 8px}}
+#chapterSelect .help-row .help-btn.df{border-color:#ffd98a!important;color:#ffe9bd!important;box-shadow:0 0 10px rgba(255,217,138,.5)}
+.diff-btn.cur{outline:3px solid #ffd98a;outline-offset:3px;box-shadow:0 0 18px rgba(255,217,138,.6)}
+.story-map-btns .story-back-btn.df{border-color:#ffd98a;color:#ffe9bd}
 </style>
 </head>
 <body>
@@ -523,6 +535,7 @@ body:has(#xmOv[style*="flex"]) :is(#chapterSelect,#diffSelect)>h2{visibility:hid
   <div class="hud-box" style="cursor:pointer" onclick="state==='idle'?openHelp():pauseGame()" title="暫停與遊戲說明">⏸ 暫停 / 說明</div>
   <div class="hud-box" id="lanBox" style="display:none"></div>
 </div>
+<button id="bigFix" onclick="toggleBig();this.blur()" title="全螢幕（Z）">⛶ 全螢幕</button>
 <div id="padRing"></div><div id="padToast"></div><div id="padKb"></div>
 <div id="wrap">
   <canvas id="cv" width="720" height="420"></canvas>
@@ -600,6 +613,7 @@ body:has(#xmOv[style*="flex"]) :is(#chapterSelect,#diffSelect)>h2{visibility:hid
   <div id="storyMapScreen2" style="display:none;position:absolute;top:0;left:0;right:0;bottom:0;border-radius:12px;z-index:94;overflow:hidden">
     <canvas id="storyMapCv2" width="720" height="420"></canvas>
     <div class="story-map-btns">
+      <button class="story-back-btn df" data-df onclick="cycleDiff()">⚔️ 難度：中手</button>
       <button class="story-back-btn" onclick="backToModeSelect()">← 換模式</button>
       <button class="story-back-btn" onclick="switchStoryName()">👤 換帳號</button>
     </div>
@@ -607,6 +621,7 @@ body:has(#xmOv[style*="flex"]) :is(#chapterSelect,#diffSelect)>h2{visibility:hid
   <div id="storyMapScreen">
     <canvas id="storyMapCv" width="720" height="420"></canvas>
     <div class="story-map-btns">
+      <button class="story-back-btn df" data-df onclick="cycleDiff()">⚔️ 難度：中手</button>
       <button class="story-back-btn" onclick="backToModeSelect()">← 換模式</button>
       <button class="story-back-btn" onclick="switchStoryName()">👤 換帳號</button>
     </div>
@@ -649,6 +664,7 @@ body:has(#xmOv[style*="flex"]) :is(#chapterSelect,#diffSelect)>h2{visibility:hid
           <div class="diff-desc">怪物血量與攻擊力<br>× 2，極限挑戰</div>
         </button>
       </div>
+      <button class="help-btn" id="diffBack" onclick="closeDiff()">← 返回（不換）</button>
     </div>
     <!-- 章節選擇畫面 -->
     <div id="chapterSelect" style="display:none">
@@ -715,7 +731,7 @@ body:has(#xmOv[style*="flex"]) :is(#chapterSelect,#diffSelect)>h2{visibility:hid
       <p class="ch-ctrl" id="ctrlHint">WASD 移動 ｜ 1 或左鍵 攻擊 ｜ 2 弓箭 ｜ Q 或右鍵 舉盾 ｜ X 翻滾 ｜ E 血瓶 ｜ 空白鍵 揹包</p>
       <div class="help-row"><button class="help-btn" onclick="openHelp()">📖 遊戲說明</button>
       <button class="help-btn" onclick="openMusic()">🎵 選音樂</button>
-      <button class="help-btn" onclick="backToModeSelect()">↩ 換模式・難度</button><button class="help-btn" onclick="startGanon()">👹 挑戰加農多夫</button><button class="help-btn sage" onclick="startSageFight()">🐒 挑戰齊天大聖</button><button class="help-btn" onclick="startLion()">🥊 挑戰拳師大勇</button><button class="help-btn side" onclick="startSide()">🏮 番外篇</button><button class="help-btn hzb" onclick="startHorizon()">🌅 地平線模式</button><button class="help-btn" onclick="openDex()">📚 怪物圖鑑</button><button class="help-btn god" onclick="startGod()">👑 神之試煉</button><button class="help-btn rush" id="rushBtn" style="display:none" onclick="startRush()">🔥 魔王連戰</button></div>
+      <button class="help-btn df" id="diffBtn" onclick="openDiff()">⚔️ 難度：中手</button><button class="help-btn" onclick="backToModeSelect()">↩ 換模式</button><button class="help-btn" onclick="startGanon()">👹 挑戰加農多夫</button><button class="help-btn sage" onclick="startSageFight()">🐒 挑戰齊天大聖</button><button class="help-btn" onclick="startLion()">🥊 挑戰拳師大勇</button><button class="help-btn side" onclick="startSide()">🏮 番外篇</button><button class="help-btn hzb" onclick="startHorizon()">🌅 地平線模式</button><button class="help-btn" onclick="openDex()">📚 怪物圖鑑</button><button class="help-btn god" onclick="startGod()">👑 神之試煉</button><button class="help-btn rush" id="rushBtn" style="display:none" onclick="startRush()">🔥 魔王連戰</button></div>
       <div class="badge-row">
         <span id="badge_ch1" title="通關第一章">🏅</span>
         <span id="badge_ch2" title="通關第二章">🏅</span>
@@ -798,7 +814,7 @@ function toggleBig(){
 }
 document.addEventListener('fullscreenchange',()=>{
   const on=!!document.fullscreenElement;
-  for(const id of['bigBtn','pzBig'])document.getElementById(id).textContent=on?'⛶ 離開全螢幕':'⛶ 全螢幕';
+  for(const id of['bigBtn','pzBig','bigFix'])document.getElementById(id).textContent=on?'⛶ 離開全螢幕':'⛶ 全螢幕';
   if(!on&&!bigByUs&&state==='playing')pauseGame(); // 按 Esc 離開全螢幕時先暫停
   bigByUs=false;fitScreen();
 });
@@ -4312,8 +4328,15 @@ function updateBadgeUI(){
     if(badges[id]){el.classList.add('earned');}else{el.classList.remove('earned');}
   });
 }
+const DIFN={0.5:'🌱 新手',1:'⚔️ 中手',2:'💀 老手'};
+function diffUI(){const n=DIFN[diffMult]||DIFN[1];const b=document.getElementById('diffBtn');if(b)b.textContent='難度：'+n+'（按這裡換）';document.querySelectorAll('[data-df]').forEach(e=>e.textContent='難度：'+n);[['.diff-easy',0.5],['.diff-mid',1],['.diff-hard',2]].forEach(([q,v])=>{const e=document.querySelector(q);if(e)e.classList.toggle('cur',diffMult===v);});try{localStorage.setItem('linkDiff',String(diffMult));}catch(e){}}
+function openDiff(){if(state!=='idle'||lanOn())return;diffUI();document.getElementById('chapterSelect').style.display='none';document.getElementById('diffSelect').style.display='';document.getElementById('overlay').scrollTop=0;}
+function closeDiff(){document.getElementById('diffSelect').style.display='none';document.getElementById('chapterSelect').style.display='';}
+function cycleDiff(){if(state!=='idle'||lanOn())return;diffMult=diffMult===0.5?1:diffMult===1?2:0.5;diffUI();beep(640,0.05,'triangle',0.1);addMsg((DIFN[diffMult])+' 難度',diffMult===0.5?'#4ade80':diffMult===2?'#f87171':'#fbbf24');}
+try{const d=+localStorage.getItem('linkDiff');if(d===0.5||d===2)diffMult=d;}catch(e){}
+try{diffUI();}catch(e){}addEventListener('DOMContentLoaded',()=>{try{diffUI();}catch(e){}});
 function setDifficulty(mult){
-  diffMult=mult;
+  diffMult=mult;diffUI();
   document.getElementById('diffSelect').style.display='none';
   document.getElementById('chapterSelect').style.display='';
   if(!storyMode)resetCasual();
@@ -9873,7 +9896,7 @@ function padPlay(p,hit,two){
 function padTargets(){
   const out=[],vis=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4?r:null;};
   for(const e of document.querySelectorAll('button,input,label,[onclick],[data-ck],#splashScreen,#greetScreen,#shopItems>div,.sk-card')){
-    if(e.disabled||e.type==='file'||e.closest('#hud'))continue;const dc=e.closest('#dcBtns');if(dc&&dc.style.opacity==='0')continue;const r=vis(e);if(!r)continue;
+    if(e.disabled||e.type==='file'||e.closest('#hud')||e.id==='bigFix')continue;const dc=e.closest('#dcBtns');if(dc&&dc.style.opacity==='0')continue;const r=vis(e);if(!r)continue;
     const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.pointerEvents==='none')continue;
     if(e.parentElement&&e.parentElement.closest('button,label'))continue;
     if(!/^(BUTTON|INPUT|LABEL)$/.test(e.tagName)&&e.id!=='greetScreen'&&cs.cursor!=='pointer')continue;
@@ -10257,7 +10280,7 @@ function lanBeGuest(){ // 自己的遊戲停下來，只負責顯示和傳按鍵
   addEventListener('keyup',e=>{const a=LAN.dn[e.code];if(!a)return;delete LAN.dn[e.code];e.stopImmediatePropagation();if(/^([lrdg]|atk)1$/.test(a))ACT[a](false);},true);
   addEventListener('mousedown',e=>{if(e.target!==cv)return;e.stopImmediatePropagation();e.preventDefault();if(state==='playing')ACT[e.button===2?'g1':'atk1'](true);},true);
   addEventListener('mouseup',e=>{if(state==='playing')ACT[e.button===2?'g1':'atk1'](false);},true);
-  addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('#lanOv,[data-lan],#padKb'))return;e.preventDefault();e.stopImmediatePropagation();if(t===cv)return;if(t.closest('#bigBtn,#pzBig')){toggleBig();return;}
+  addEventListener('click',e=>{const t=e.target;if(!t.closest||t.closest('#lanOv,[data-lan],#padKb'))return;e.preventDefault();e.stopImmediatePropagation();if(t===cv)return;if(t.closest('#bigBtn,#pzBig,#bigFix')){toggleBig();return;}
     const id=LAN_LAY.find(i=>t.closest('#'+i));if(!id)return;const root=document.getElementById(id),p=[];let x=t;while(x&&x!==root){p.unshift([...x.parentElement.children].indexOf(x));x=x.parentElement;}lanTx({t:'c',id,p,g:t.tagName,x:(t.textContent||'').slice(0,24)});},true);
 }
 {const b=document.getElementById('backBtn'),o=b.onclick;b.onclick=()=>{const d=lanOn()&&duelMode;o();if(d)lanRepick();};}
