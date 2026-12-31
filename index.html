@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版44</title>
+<title>林克大冒險 新版45</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -7013,13 +7013,15 @@ const SPD={
 };
 // 本來就有造型的小兵
 const SPX={fighter:{n:'暗影劍士',m:['斬擊','突進斬:dash']},skel:{n:'骷髏兵',m:['骨刀','丟骨頭:lob']},astro:{n:'星晶獸',m:['晶角撞擊','星光散射:pop']},ink:{n:'墨影',m:['影爪','潛影突襲:burrow']},goblin:{n:'哥布林',m:['棍擊','跳躍棍擊:leap']},han:{n:'韓冰峰林怪',m:['冰拳','冰球:shoot']},kog:{n:'可蓋大人',m:['重拳','亂丟石頭:lob']},py:{n:'平壤守衛',m:['斬擊','紫光彈:shoot']},bf:{n:'黑牙暗衛',m:['斬擊','暗影突襲:burrow']},en:{n:'永夜靈衛',m:['斬擊','靈光散射:pop']},abl:{n:'阿不拉基守衛',m:['斬擊','旋風斬:spin']},dead:{n:'亡靈',m:['骨刀','骨刺:drop']}};
-const CH_SP={1:['slime','mush','slime'],2:['salam','coal'],3:['snow','hedge'],4:['cloudy','beetle'],9:['coal','salam','bat'],10:['ghost','bat','plant'],11:['drake','beetle','plant'],12:['wisp','armor'],13:['jelly','fighter','crabby'],14:['bot','beetle','fighter'],15:['mush','plant','fighter'],16:['bird','cloudy','fighter'],17:['bat','fighter','armor'],18:['skel','hound'],19:['hour','bot','fighter'],20:['fighter'],21:['crabby','astro','jelly'],22:['hedge','snow','astro'],23:['shard','astro','wisp'],24:['spidy','plant','astro'],25:['eyeb','astro','shard'],31:['lamp','ink','ghost'],32:['ink','spidy','mush'],33:['ink','eyeb','bat']};
+const CH_SP={1:['slime','mush','beetle','bird','plant'],2:['salam','coal','bat','drake'],3:['snow','hedge','wisp','bird'],4:['cloudy','beetle','bird','bot'],9:['coal','salam','bat','drake'],10:['ghost','bat','plant','spidy','eyeb'],11:['drake','beetle','plant','salam'],12:['wisp','armor','shard','bird'],13:['jelly','fighter','crabby','lamp'],14:['bot','beetle','fighter','hour'],15:['mush','plant','fighter','spidy','slime'],16:['bird','cloudy','fighter','wisp'],17:['bat','fighter','armor','ghost'],18:['skel','hound','ghost','bat'],19:['hour','bot','fighter','shard'],20:['fighter','armor','bat'],21:['crabby','astro','jelly','lamp'],22:['hedge','snow','astro','wisp'],23:['shard','astro','wisp','eyeb'],24:['spidy','plant','astro','bat'],25:['eyeb','astro','shard'],31:['lamp','ink','ghost'],32:['ink','spidy','mush'],33:['ink','eyeb','bat']},SP_ANY=['slime','mush','beetle','bat','ghost','armor','wisp','eyeb','spidy','bot']; // 新版45：每一章的怪物種類變多，沒有指定的地方也不會全是史萊姆
 const MPK={1:'leaf',2:'cannon',3:'ice',4:'bolt',5:'death',6:'rock',7:'gloom',8:'night',9:'lava',10:'ghost',11:'dragon',12:'holy',99:'death'};
 function mobInit(e){ // 決定牠是哪一種
-  if(e.sp!==undefined)return;e.sp='';if(e.isBoss||e.isPractice||e.isHiddenNpc||e.isDungeon||challengeMode)return;
+  if(e.sp!==undefined)return;e.sp='';if(e.isDungeon&&!e.isBoss&&!e.isPractice&&!e.isHiddenNpc&&!e.isGoblin&&e.color){const s=SP_ANY[Math.random()*SP_ANY.length|0];e.sp=s;e.mob='sp';return;} // 地洞裡的怪只換外觀
+  if(e.isBoss||e.isPractice||e.isHiddenNpc||e.isDungeon||challengeMode)return;
   const k=e.isGoblin?'goblin':e.isHanBing?'han':e.isKogai?'kog':e.isPyEnemy||e.isPossessed!==undefined?'py':e.isBFEnemy?'bf':e.isENEnemy?'en':e.isAblakiEnemy?'abl':e.isDeathEnemy?'dead':'';
-  if(k)e.ms=SPX[k];else{const L=CH_SP[hz?hz.bio:chapter]||['slime'],s=L[Math.floor(Math.random()*L.length)];if(SPD[s]){e.sp=s;e.ms=SPD[s];if(SPD[s].d)e.mob='sp';else e.mob='';}else{e.mob=s;e.ms=SPX[s];}}
+  if(k)e.ms=SPX[k];else{const L=CH_SP[hz?hz.bio:chapter]||SP_ANY,s=L[Math.floor(Math.random()*L.length)];if(SPD[s]){e.sp=s;e.ms=SPD[s];if(SPD[s].d)e.mob='sp';else e.mob='';}else{e.mob=s;e.ms=SPX[s];}}
   const[n,m]=e.ms.m[1].split(':');e.mk=m;e.mn=n;e.mcd=110+Math.random()*130;
+  if(e.color&&!e.isGoblin){e.vv=Math.random()*4|0;if(e.vv)e.color=css(mix(e.color,['','#4aa8ff','#ffd24a','#c06aff'][e.vv],0.4));} // 新版45：同一種怪也有不同顏色和大小（只改外觀）
 }
 const mobDmg=e=>clamp(enemyBase(e)*0.55,3,14);// 小怪的招式：比普通攻擊輕，而且一次只有一隻放
 function mobHit(e,q,dmg){return hurtPlayer(q,dmg||mobDmg(e),{srcX:e.x+e.w/2,enemy:e,name:`${e.ms.n}的${e.mn}`,slow:e.isHanBing});}
@@ -7045,7 +7047,7 @@ function mobSpecial(e,dt,tg,ad){ // 第二招。回傳 true 代表正在出招
   if(e.mcd<=0&&e.x>=0&&e.x<=W-e.w&&ad<(e.mk==='spin'?120:e.mk==='dash'?150:280)&&ad>(['shoot','pop','lob'].includes(e.mk)?90:e.mk==='spin'?0:56)&&!(e.atkPhase>0)){e.aim=40;e.wind=0;return true;}
   return false;
 }
-function drawSp(e,t,dir,wk){const s=e.seed||(e.seed=Math.random()*9),h=e.h/38,c=e.color;ctx.scale(dir*h,h);SPD[e.sp].d(t+s,wk,k=>shade(c,k));if(e.elite){gP('M-8 -42 L-9 -51 L-4 -46 L0 -54 L4 -46 L9 -51 L8 -42 Z',gG(0,-54,0,-42,'#fff3b8','#d08a1c'),1.2);}}
+function drawSp(e,t,dir,wk){const s=e.seed||(e.seed=Math.random()*9),h=e.h/38*[1,0.9,1.13,1.04][e.vv||0],c=e.color;ctx.scale(dir*h,h);SPD[e.sp].d(t+s,wk,k=>shade(c,k));if(e.elite){gP('M-8 -42 L-9 -51 L-4 -46 L0 -54 L4 -46 L9 -51 L8 -42 Z',gG(0,-54,0,-42,'#fff3b8','#d08a1c'),1.2);}}
 // ══════════════ 怪物圖鑑 ══════════════
 let dexTab=0,dexPage=0;
 const DEX_BOSS=Object.keys(MV);
@@ -9193,7 +9195,7 @@ function strike(e,reach){
   noise(0.12,700,240,0.18);return hitAny;
 }
 function updateEnemy(e,dt){
-  if(e.dead)return;if(e.xu){e.xu(e,dt);return;}
+  if(e.dead)return;if(e.xu){const c0=e.stompCd,h0=e.hitT;e.xu(e,dt);if(e.stompCd>0&&e.stompCd===c0)e.stompCd-=dt;if(e.hitT>0&&e.hitT===h0)e.hitT-=dt;return;} // 新版45：自己有更新程式的怪，踩踏冷卻也要倒數
   if(e.isBoss&&!e.isGan&&!e.isDrg&&!e.shown){e.shown=1;ganBan(e.name||'魔王','魔王登場！打掉一半血會更兇','#ffcf6a');GAN.ban.up=1;GAN.ban.boss=1;if(ST[e.name]&&!hz&&!god){e.inM=e.intro=ST[e.name].i==='fade'?64:54;e.inX=e.x;}}
   if(!e.mcap){e.mcap=1;if(!e.isBoss&&!e.isPractice&&!e.isHiddenNpc&&!e.isHanBing){const h=mobCap(e.maxHp,mobLv(e))*(e.elite?1.35:1)*(e.isKogai?2.5:1);if(h<e.maxHp)e.hp=e.maxHp=Math.round(h);}}
   if(!e.eased){e.eased=true;if(!e.isPractice&&!e.isHiddenNpc){const k=EASE_HP*crewMul();e.maxHp=Math.max(1,Math.round(e.maxHp*k));e.hp=Math.max(1,Math.round(e.hp*k));}}
@@ -13478,7 +13480,7 @@ XG.party={n:'派對模式',i:'🎉',c:'#ffd24a',song:'boss',party:1,nobar:1,tips
     if(x.g==='boss'){if(p.boss&&!v.boss){this.lose(v,pMid(p));this.knock(p,v,13,8);}else if(v.boss){v.hpB=Math.max(0,v.hpB-(pw2>1?BOSS_D*1.8:BOSS_D)*3/Math.max(1,crew().filter(q=>!q.gone).length-1));p.dm+=pw2>1?7:3;v.invTimer=9;v.hurtT=8;sndCut();spawnParticles(pMid(v),v.y+40,'#ffb0ff',12);spawnFloatText(pMid(v),v.y-6,'💥','#fff');}return;}
     v.pct+=pw2>1?22:12;this.knock(p,v,x.g==='push'?Math.min(PUSH_K[1],(10+v.pct*PUSH_K[0])*pw2):9*pw2,x.g==='push'?Math.min(10.5,6.5+v.pct*0.03):5);if(x.g==='push')v.stunT=Math.min(PUSH_K[2],14+v.pct*0.1);if(x.g==='coin'&&v.sc>0){const n=Math.min(v.sc,pw2>1?5:3);v.sc-=n;for(let i=0;i<n;i++)x.co.push({x:pMid(v),y:v.y,vx:(Math.random()-0.5)*8,vy:-5-Math.random()*4,t:0,nt:24,v:1});}if(x.g==='hot'&&p.hot)this.pass(p,v);},
   swing(p,c){for(const v of pAl()){if(!p.atk)return;if(v===p||p.atk.hit.has(v))continue;const R=(p.boss?88:c.reach+28),dx=(pMid(v)-pMid(p))*p.facing;if((dx>-16||p.atk.i===2&&dx>-R*0.7)&&dx<R+v.w/2&&v.y<p.y+p.h+10&&v.y+v.h>p.y-12){p.atk.hit.add(v);this.hitP(p,v,1);}}
-    for(const m of xm.mo||[]){if(!p.atk)return;if(m.dead||m.leave||p.atk.hit.has(m))continue;const R=(p.boss?88:c.reach+28),dx=(m.x+m.w/2-pMid(p))*p.facing;if(dx>-16&&dx<R+m.w/2&&m.y<p.y+p.h+10&&m.y+m.h>p.y-12){p.atk.hit.add(m);this.hitM(p,m,1);}}},
+    for(const m of xm.mo||[]){if(!p.atk)return;if(m.dead||m.leave||p.atk.hit.has(m))continue;const R=(p.boss?88:c.reach+28),dx=(m.x+m.w/2-pMid(p))*p.facing;if(dx>(p.onGround?-16:-36)&&dx<R+m.w/2&&m.y<p.y+p.h+(p.onGround?10:70)&&m.y+m.h>p.y-(p.onGround?12:36)){p.atk.hit.add(m);this.hitM(p,m,1);}}},
   blast(p){for(const v of pAl())if(v!==p&&Math.hypot(pMid(v)-pMid(p),v.y+v.h/2-p.y-p.h/2)<(p.boss?140:115))this.hitP(p,v,1.6);for(const m of xm.mo||[])if(!m.dead&&!m.leave&&Math.hypot(m.x+m.w/2-pMid(p),m.y+m.h/2-p.y-p.h/2)<120)this.hitM(p,m,2);},
   lose(v,sx){if(v.out||v.invTimer>20)return;v.lf--;v.invTimer=90;v.hurtT=16;sndHit();shake(5);spawnParticles(pMid(v),v.y+20,'#ff6a7a',18);spawnFloatText(pMid(v),v.y-10,'💔','#ff8a9a');if(v.lf<=0)this.kick(v);},
   kick(v){if(v.out)return;v.out=1;v.rk=xm.kt===xm.T?xm.kr:pAl().length+1;xm.kt=xm.T;xm.kr=v.rk;v.hot=0;v.ox=pMid(v);v.oy=Math.min(v.y,FLOOR-60);beep(160,0.5,'sawtooth',0.18);explosions.push({x:v.ox,y:v.oy+20,r:8,life:1,poof:1,col:pC(v),sd:3,z:1.6});spawnFloatText(clamp(v.ox,60,VW-60),v.oy-10,xm.nm[pIdx(v)]+' 出局！',pC(v));},
@@ -13509,7 +13511,7 @@ XG.party={n:'派對模式',i:'🎉',c:'#ffd24a',song:'boss',party:1,nobar:1,tips
   done(x){const v=V(),me=Math.max(0,link.fr||0);v.party++;vq('party',1);matAdd({wood:4-me,seed:4-me,gem:me===0?1:0});state='xmres';stopBGM();clearInput();xmShow(`<div class="xm-card win" style="--c:#ffd24a"><h2>🎉 冠軍是 ${lanEsc(x.champ)}！</h2><ol class="xp-r">${x.R.map((p,i)=>`<li style="--p:${pC(p)}"><b>${p.fr+1}</b><span>${lanEsc(x.nm[pIdx(p)])}</span><em>${p.pt} 分</em></li>`).join('')}</ol><div class="xm-got">${matGot({wood:4-me,seed:4-me,gem:me===0?1:0})}</div><div class="xm-b"><button onclick="xmQuit('party')">← 派對選單</button><button class="go" onclick="xmStart('party',0,xm.o)">再玩一次</button></div></div>`);},
   // 亂入的怪物：每一隻長相和動作都不一樣。走路的慢慢靠近、衝刺的會先抖一下、飛的會俯衝。碰到會被撞開，打兩下就跑掉
   mobAdd(x){const L=PMOB(),fl=x.g==='push',P=L.map((q,i)=>i).filter(i=>(!fl||L[i][1]==='fly')&&i!==x.ml&&!x.mo.some(m=>m.ki===i));if(!P.length)return;const i=P[Math.random()*P.length|0],[D,ai]=L[i],s=Math.random()<0.5?-1:1;x.ml=i;
-    const m={ki:i,D,ai,w:D.w,h:D.h,look:-s,x:s<0?-D.w-10:VW+10,y:0,hp:2,t:0,ph:Math.random()*6,an:0,ac:0,wind:0,cd:110,hitT:0,kb:0,stun:0,xi:9,fy:ai==='fly'?FLOOR-(fl?190:130)-Math.random()*70:FLOOR,name:D.n};m.y=m.fy-m.h;x.mo.push(m);spawnFloatText(clamp(m.x,90,VW-90),Math.max(60,m.y-14),'👾 '+D.n+' 亂入！','#ffb0f0');beep(300,0.12,'sawtooth',0.12);},
+    const m={ki:i,D,ai,w:D.w,h:D.h,look:-s,x:s<0?-D.w-10:VW+10,y:0,hp:2,t:0,ph:Math.random()*6,an:0,ac:0,wind:0,cd:110,hitT:0,kb:0,stun:0,xi:9,fy:ai==='fly'?FLOOR-(fl?150:96)-Math.random()*40:FLOOR,name:D.n};m.y=m.fy-m.h;x.mo.push(m);spawnFloatText(clamp(m.x,90,VW-90),Math.max(60,m.y-14),'👾 '+D.n+' 亂入！','#ffb0f0');beep(300,0.12,'sawtooth',0.12);},
   mobPop(x,m,p){if(m.dead)return;m.dead=1;const c=m.x+m.w/2,y=m.y+m.h/2;explosions.push({x:c,y,r:8,life:1,poof:1,col:'#ffd0f4',sd:3,z:1.2});spawnParticles(c,y,'#ffd0f4',18);xSeq([784,1046],70);spawnFloatText(clamp(c,60,VW-60),m.y-10,'打跑了！','#8affb0');
     if(x.g==='coin')for(let i=0;i<4;i++)x.co.push({x:clamp(c,20,VW-20),y,vx:(Math.random()-0.5)*7,vy:-4-Math.random()*4,t:0,nt:12,v:1});if(p&&x.g==='paint')for(const q of x.tl)if(Math.abs(q.x+q.w/2-c)<75&&Math.abs(q.s.y-(m.y+m.h))<70){q.o=pIdx(p);q.k=1;}},
   hitM(p,m,n){if(m.dead||m.leave||m.hitT>4)return;m.hp-=n;m.hitT=10;m.kb=(m.x+m.w/2>pMid(p)?1:-1)*7;m.stun=28;m.ac=0;m.wind=0;sndCut();shake(2.5);spawnParticles(m.x+m.w/2,m.y+m.h/2,'#fff2b0',10);if(m.hp<=0)this.mobPop(xm,m,p);},
