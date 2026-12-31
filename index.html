@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版46</title>
+<title>林克大冒險 新版47</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -504,8 +504,18 @@ body:has(#xmOv[style*="flex"]) :is(#chapterSelect,#diffSelect)>h2{visibility:hid
 body.big #bigFix{opacity:.4;padding:3px 9px;font-size:11px;top:2px;left:2px}body.big #bigFix:hover{opacity:1}
 @media(max-width:900px){#bigFix{font-size:11px;padding:4px 8px}}
 #chapterSelect .help-row .help-btn.df{border-color:#ffd98a!important;color:#ffe9bd!important;box-shadow:0 0 10px rgba(255,217,138,.5)}
+#chapterSelect .help-row{max-width:760px!important}#chapterSelect .help-row .help-btn{padding:6px 11px!important}
+.pz-act .pz-main{flex:none!important;white-space:nowrap}.pz-act .pz-sub{white-space:nowrap}
 .diff-btn.cur{outline:3px solid #ffd98a;outline-offset:3px;box-shadow:0 0 18px rgba(255,217,138,.6)}
 .story-map-btns .story-back-btn.df{border-color:#ffd98a;color:#ffe9bd}
+/* 新版47：回報問題 */
+#bugOv{position:fixed;inset:0;z-index:850;display:none;align-items:center;justify-content:center;background:rgba(6,10,24,.82);font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#eaf2ff}
+#bugOv>div{width:min(680px,94vw);max-height:92vh;display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:16px;border:2px solid #d9a545;background:linear-gradient(180deg,#263668,#111a3c);box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#bugOv h3{margin:0;font-size:20px;color:#ffe3a0}#bugOv p{margin:0;font-size:13.5px;color:#c8d6f4;line-height:1.6}
+#bugOv textarea{min-height:52px;resize:vertical;padding:8px 10px;border-radius:9px;border:1.5px solid #5a74b8;background:#0c1330;color:#fff;font:15px "Noto Sans TC",sans-serif;outline:none}
+#bugOv pre{margin:0;flex:1;min-height:90px;overflow:auto;padding:9px 11px;border-radius:9px;background:#0a0f26;border:1px solid #33457e;font:12.5px/1.6 Consolas,"Noto Sans TC",monospace;color:#bfe2ff;white-space:pre-wrap;word-break:break-all;user-select:text}
+#bugOv footer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#bugOv button{padding:8px 18px;border-radius:11px;border:1.5px solid #d9a545;background:linear-gradient(180deg,#3a5298,#1c2a5c);color:#fff;font:800 14px LinkIcon,"Noto Sans TC",sans-serif;cursor:pointer}#bugOv button.ok{background:linear-gradient(180deg,#ffd76a,#e09a24);color:#2a1604}
 </style>
 </head>
 <body>
@@ -535,6 +545,7 @@ body.big #bigFix{opacity:.4;padding:3px 9px;font-size:11px;top:2px;left:2px}body
   <div class="hud-box" style="cursor:pointer" onclick="state==='idle'?openHelp():pauseGame()" title="暫停與遊戲說明">⏸ 暫停 / 說明</div>
   <div class="hud-box" id="lanBox" style="display:none"></div>
 </div>
+<div id="bugOv"><div><h3>🐞 回報問題</h3><p>把下面的字<b>複製</b>或用手機<b>拍下來</b>傳給做遊戲的人，就知道是哪裡壞掉了。</p><textarea id="bugSay" placeholder="（可以不寫）你看到什麼問題？例如：第三章的魔王踩不到" maxlength="200"></textarea><pre id="bugTxt"></pre><footer><button onclick="closeBug()">← 返回</button><button class="ok" id="bugCopy" onclick="copyBug()">📋 複製</button><button onclick="saveBugShot()">🖼️ 存下畫面</button></footer></div></div>
 <button id="bigFix" onclick="toggleBig();this.blur()" title="全螢幕（Z）">⛶ 全螢幕</button>
 <div id="padRing"></div><div id="padToast"></div><div id="padKb"></div>
 <div id="wrap">
@@ -731,7 +742,7 @@ body.big #bigFix{opacity:.4;padding:3px 9px;font-size:11px;top:2px;left:2px}body
       <p class="ch-ctrl" id="ctrlHint">WASD 移動 ｜ 1 或左鍵 攻擊 ｜ 2 弓箭 ｜ Q 或右鍵 舉盾 ｜ X 翻滾 ｜ E 血瓶 ｜ 空白鍵 揹包</p>
       <div class="help-row"><button class="help-btn" onclick="openHelp()">📖 遊戲說明</button>
       <button class="help-btn" onclick="openMusic()">🎵 選音樂</button>
-      <button class="help-btn df" id="diffBtn" onclick="openDiff()">⚔️ 難度：中手</button><button class="help-btn" onclick="backToModeSelect()">↩ 換模式</button><button class="help-btn" onclick="startGanon()">👹 挑戰加農多夫</button><button class="help-btn sage" onclick="startSageFight()">🐒 挑戰齊天大聖</button><button class="help-btn" onclick="startLion()">🥊 挑戰拳師大勇</button><button class="help-btn side" onclick="startSide()">🏮 番外篇</button><button class="help-btn hzb" onclick="startHorizon()">🌅 地平線模式</button><button class="help-btn" onclick="openDex()">📚 怪物圖鑑</button><button class="help-btn god" onclick="startGod()">👑 神之試煉</button><button class="help-btn rush" id="rushBtn" style="display:none" onclick="startRush()">🔥 魔王連戰</button></div>
+      <button class="help-btn df" id="diffBtn" onclick="openDiff()">⚔️ 難度：中手</button><button class="help-btn" onclick="backToModeSelect()">↩ 換模式</button><button class="help-btn" onclick="openBug()">🐞 回報</button><button class="help-btn" onclick="startGanon()">👹 挑戰加農多夫</button><button class="help-btn sage" onclick="startSageFight()">🐒 挑戰齊天大聖</button><button class="help-btn" onclick="startLion()">🥊 挑戰拳師大勇</button><button class="help-btn side" onclick="startSide()">🏮 番外篇</button><button class="help-btn hzb" onclick="startHorizon()">🌅 地平線模式</button><button class="help-btn" onclick="openDex()">📚 怪物圖鑑</button><button class="help-btn god" onclick="startGod()">👑 神之試煉</button><button class="help-btn rush" id="rushBtn" style="display:none" onclick="startRush()">🔥 魔王連戰</button></div>
       <div class="badge-row">
         <span id="badge_ch1" title="通關第一章">🏅</span>
         <span id="badge_ch2" title="通關第二章">🏅</span>
@@ -776,7 +787,7 @@ body.big #bigFix{opacity:.4;padding:3px 9px;font-size:11px;top:2px;left:2px}body
   </div>
   <div id="msgLog"></div>
   <div id="bagOv"></div>
-  <div id="pauseOv"><div class="pz-card"><h2 id="pzTitle">⏸ 暫停</h2><div id="pauseBody"></div><div class="pz-act"><button class="pz-main" id="pzGo" onclick="resumeGame()">▶ 繼續遊戲</button><button class="pz-sub" onclick="openMusic()">🎵 選音樂</button><button class="pz-sub" id="pzBig" onclick="toggleBig()">⛶ 全螢幕</button><button class="pz-sub" id="pzQuit" onclick="quitToMenu()">🏠 離開本局</button></div></div></div>
+  <div id="pauseOv"><div class="pz-card"><h2 id="pzTitle">⏸ 暫停</h2><div id="pauseBody"></div><div class="pz-act"><button class="pz-main" id="pzGo" onclick="resumeGame()">▶ 繼續遊戲</button><button class="pz-sub" onclick="openMusic()">🎵 選音樂</button><button class="pz-sub" id="pzBig" onclick="toggleBig()">⛶ 全螢幕</button><button class="pz-sub" id="pzBug" onclick="openBug()">🐞 回報</button><button class="pz-sub" id="pzQuit" onclick="quitToMenu()">🏠 離開本局</button></div></div></div>
 </div>
 
 <script>
@@ -4329,12 +4340,31 @@ function updateBadgeUI(){
   });
 }
 const DIFN={0.5:'🌱 新手',1:'⚔️ 中手',2:'💀 老手'};
-function diffUI(){const n=DIFN[diffMult]||DIFN[1];const b=document.getElementById('diffBtn');if(b)b.textContent='難度：'+n+'（按這裡換）';document.querySelectorAll('[data-df]').forEach(e=>e.textContent='難度：'+n);[['.diff-easy',0.5],['.diff-mid',1],['.diff-hard',2]].forEach(([q,v])=>{const e=document.querySelector(q);if(e)e.classList.toggle('cur',diffMult===v);});try{localStorage.setItem('linkDiff',String(diffMult));}catch(e){}}
+function diffUI(){const n=DIFN[diffMult]||DIFN[1];const b=document.getElementById('diffBtn');if(b)b.textContent='難度：'+n;document.querySelectorAll('[data-df]').forEach(e=>e.textContent='難度：'+n);[['.diff-easy',0.5],['.diff-mid',1],['.diff-hard',2]].forEach(([q,v])=>{const e=document.querySelector(q);if(e)e.classList.toggle('cur',diffMult===v);});try{localStorage.setItem('linkDiff',String(diffMult));}catch(e){}}
 function openDiff(){if(state!=='idle'||lanOn())return;diffUI();document.getElementById('chapterSelect').style.display='none';document.getElementById('diffSelect').style.display='';document.getElementById('overlay').scrollTop=0;}
 function closeDiff(){document.getElementById('diffSelect').style.display='none';document.getElementById('chapterSelect').style.display='';}
 function cycleDiff(){if(state!=='idle'||lanOn())return;diffMult=diffMult===0.5?1:diffMult===1?2:0.5;diffUI();beep(640,0.05,'triangle',0.1);addMsg((DIFN[diffMult])+' 難度',diffMult===0.5?'#4ade80':diffMult===2?'#f87171':'#fbbf24');}
 try{const d=+localStorage.getItem('linkDiff');if(d===0.5||d===2)diffMult=d;}catch(e){}
 try{diffUI();}catch(e){}addEventListener('DOMContentLoaded',()=>{try{diffUI();}catch(e){}});
+// ── 新版47：出錯自動記錄＋回報問題 ──
+const BUGS=[];let bugTip=0,bugOpen=false;
+function bugCtx(){let m="?";try{m=xm?"娛樂・"+xm.ttl:duelMode?"單挑":practiceMode?"練習":challengeMode?"極限挑戰":god?"神之試煉":hz?"無盡地平線":(storyMode?"正常模式":"自選章節")+" 第"+chapter+"章 第"+wave+"關";}catch(e){}return m;}
+function bugLog(msg,where){try{const t=new Date(),k=String(msg).slice(0,160)+" @"+where;const o=BUGS.find(b=>b.k===k);if(o){o.n++;return;}BUGS.push({k,n:1,t:("0"+t.getHours()).slice(-2)+":"+("0"+t.getMinutes()).slice(-2)+":"+("0"+t.getSeconds()).slice(-2),c:bugCtx()});if(BUGS.length>12)BUGS.shift();const now=Date.now();if(now-bugTip>30000){bugTip=now;padToast("⚠️ 遊戲出了一點問題，已經記下來了（暫停 → 🐞 回報）");}}catch(e){}}
+addEventListener("error",e=>{if(e&&e.message)bugLog(e.message,(e.lineno||0)+":"+(e.colno||0));});
+addEventListener("unhandledrejection",e=>{const r=e&&e.reason;if(r&&/fullscreen|play\(\)|AbortError|NotAllowed/i.test(String(r.name)+String(r.message)))return;bugLog(r&&r.message||String(r),"promise");});
+function bugText(){const L=[];const say=document.getElementById("bugSay").value.trim();if(say)L.push("【我看到的問題】"+say);
+  try{L.push("【版本】"+document.title+"　【時間】"+new Date().toLocaleString());L.push("【在玩】"+bugCtx()+"　【狀態】"+state);
+  L.push("【難度】"+(DIFN[diffMult]||diffMult)+"　【人數】"+(lanOn()?"連線 "+lanWho().length+" 人":crew().length+" 人")+"　【操作】"+(padShow?"手把 "+padCount+" 支":"鍵盤滑鼠"));
+  L.push("【畫面】"+innerWidth+"×"+innerHeight+(document.fullscreenElement?" 全螢幕":"")+"　縮放 "+(devicePixelRatio||1));
+  if(state!=="idle"&&link){L.push("【主角】位置 "+Math.round(link.x)+","+Math.round(link.y)+"　血 "+Math.round(hp)+"/"+maxHp+"　攻擊 "+Math.round(atk)+(link.onGround?"　站著":"　空中")+(link.stunT>0?"　暈":"")+(link.atk?"　揮劍中":""));
+    const E=(dungeonActive?dungeonEnemies:enemies).filter(e=>!e.dead).slice(0,8).map(e=>(e.name||(e.ms&&e.ms.n)||e.kind||"怪")+(e.isBoss?"★":"")+" 血"+Math.round(e.hp)+" 位置"+Math.round(e.x)+","+Math.round(e.y)+(e.hid?" 躲":"")+(e.intro>0?" 登場中":"")+(e.stompCd>0?" 踩冷卻"+Math.round(e.stompCd):""));L.push("【怪物】"+(E.length?E.join("；"):"沒有"));}}catch(e){L.push("（讀資料時出錯："+e.message+"）");}
+  L.push("【錯誤紀錄】"+(BUGS.length?"":"沒有"));for(const b of BUGS)L.push("  "+b.t+" ×"+b.n+"　"+b.k+"　（"+b.c+"）");return L.join("\n");}
+function openBug(){bugOpen=true;clearInput();if(state==="playing")pauseGame();document.getElementById("bugTxt").textContent=bugText();document.getElementById("bugCopy").textContent="📋 複製";document.getElementById("bugOv").style.display="flex";}
+function closeBug(){bugOpen=false;document.getElementById("bugOv").style.display="none";}
+function copyBug(){const t=bugText();document.getElementById("bugTxt").textContent=t;const done=ok=>document.getElementById("bugCopy").textContent=ok?"✅ 已複製，貼給做遊戲的人":"複製不了，請用手機拍下來";try{navigator.clipboard.writeText(t).then(()=>done(1),()=>{try{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();done(ok);}catch(e){done(0);}});}catch(e){done(0);}}
+function saveBugShot(){try{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="林克大冒險_畫面.png";document.body.appendChild(a);a.click();a.remove();}catch(e){padToast("存不了畫面，請用手機拍下來");}}
+document.getElementById("bugSay").addEventListener("input",()=>{document.getElementById("bugTxt").textContent=bugText();});
+addEventListener("keydown",e=>{if(!bugOpen)return;if(e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();closeBug();}else if(!/INPUT|TEXTAREA/.test(e.target.tagName||""))e.stopImmediatePropagation();},true);
 function setDifficulty(mult){
   diffMult=mult;diffUI();
   document.getElementById('diffSelect').style.display='none';
@@ -9924,6 +9954,7 @@ function padFocus(t){padEl=t.e||t.map;padPos={x:t.x,y:t.y};}
 function padRing(t){const o=document.getElementById('padRing');if(!t||!padShow){o.style.display='none';return;}const m=5;o.style.display='block';o.style.left=t.r.x-m+'px';o.style.top=t.r.y-m+'px';o.style.width=t.r.width+m*2+'px';o.style.height=t.r.height+m*2+'px';o.style.borderRadius=t.map?'50%':'12px';}
 function padBack(){
   if(document.getElementById('padKb').style.display==='flex'){padKbClose();return;}
+  if(bugOpen){closeBug();return;}
   if(musicOpen){closeMusic();return;}if(helpMenu){closeHelp();return;}
   if(shopOpen){document.getElementById('shopClose').click();return;}if(skillTreeOpen){closeSkillTree();return;}
   if(state==='paused'){resumeGame();return;}
