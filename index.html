@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版56</title>
+<title>林克大冒險 新版57</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -12839,7 +12839,7 @@ function xmDraw(t){
 function xTip(x,y,s){ctx.font='700 11.5px LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif';const w=ctx.measureText(s).width+20;y+=Math.sin(performance.now()/260)*1.6;ctx.fillStyle='rgba(10,14,34,.86)';RR(x-w/2,y-12,w,20,10);ctx.fill();ctx.strokeStyle='#e8b65a';ctx.lineWidth=1.4;ctx.stroke();poly([x-5,y+7.5,x+5,y+7.5,x,y+13]);ctx.fillStyle='#e8b65a';ctx.fill();label(s,x,y+2.5,'#fff3d0',11.5);}
 // 目標面板（右上角）、進度條
 function xPanel(L,c='#ffd98a'){ // L：[[文字, 顏色], ...]
-  const w=172,x=VW-w-10,y=twoPlayerMode||duelMode?66:10,h=11+L.length*15;ctx.fillStyle='rgba(8,11,26,.78)';RR(x,y,w,h,9);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1;RR(x+2.5,y+2.5,w-5,h-5,7);ctx.stroke();L.forEach((l,i)=>label(l[0],x+11,y+18+i*15,l[1]||'#fff',10.8,'left'));return y+h;
+  const w=172,x=VW-w-10,y=twoPlayerMode||duelMode?66:10,h=11+L.length*15;let see=0;try{const oy=(typeof camy==='number'?camy:0)+LIFT,in1=(X,Y,r)=>X-cam>x-r&&X-cam<x+w+r&&Y-oy>y-r&&Y-oy<y+h+r;see=players().some(p=>p&&in1(p.x+p.w/2,p.y+p.h/2,26))||(xm&&xm.R||[]).some(r=>!r.got&&in1(r.x,r.y,18));}catch(e){}xPanel.a=(xPanel.a==null?1:xPanel.a)+((see?0.28:1)-(xPanel.a==null?1:xPanel.a))*0.2;ctx.save();ctx.globalAlpha=xPanel.a; /* 新版57：主角或紅寶石在框後面時，框會變透明 */ctx.fillStyle='rgba(8,11,26,.78)';RR(x,y,w,h,9);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=1;RR(x+2.5,y+2.5,w-5,h-5,7);ctx.stroke();L.forEach((l,i)=>label(l[0],x+11,y+18+i*15,l[1]||'#fff',10.8,'left'));ctx.restore();return y+h;
 }
 function xBar(x,y,w,h,k,c1,c2,txt){ctx.fillStyle='rgba(8,11,24,.86)';RR(x-3,y-3,w+6,h+6,(h+6)/2);ctx.fill();ctx.strokeStyle='#d9a13a';ctx.lineWidth=1.6;ctx.stroke();k=clamp(k,0,1);if(k>0.005){ctx.save();RR(x,y,w,h,h/2);ctx.clip();ctx.fillStyle=gG(0,y,0,y+h,c1,c2);ctx.fillRect(x,y,w*k,h);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,y+h*0.14,w*k,h*0.24);ctx.restore();}if(txt)label(txt,x+w/2,y+h-2,'#fff',10);}
 const xRelTxt=x=>['紅寶石　'+'◆'.repeat(Math.min(3,x.rel))+'◇'.repeat(Math.max(0,3-x.rel)),'#ff9ac8'];
