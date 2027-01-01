@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版59</title>
+<title>林克大冒險 新版60</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -516,6 +516,7 @@ body.big #bigFix{opacity:.4;padding:3px 9px;font-size:11px;top:2px;left:2px}body
 #bugOv pre{margin:0;flex:1;min-height:90px;overflow:auto;padding:9px 11px;border-radius:9px;background:#0a0f26;border:1px solid #33457e;font:12.5px/1.6 Consolas,"Noto Sans TC",monospace;color:#bfe2ff;white-space:pre-wrap;word-break:break-all;user-select:text}
 #bugOv footer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #bugOv button{padding:8px 18px;border-radius:11px;border:1.5px solid #d9a545;background:linear-gradient(180deg,#3a5298,#1c2a5c);color:#fff;font:800 14px LinkIcon,"Noto Sans TC",sans-serif;cursor:pointer}#bugOv button.ok{background:linear-gradient(180deg,#ffd76a,#e09a24);color:#2a1604}
+#overlay.tight{padding-top:10px!important;padding-bottom:10px!important;gap:4px!important}#overlay.tight #os{line-height:1.5!important}#overlay.tight #os .gap{height:5px!important;margin:0!important}#overlay.tight #startBtn,#overlay.tight #backBtn{padding-top:6px!important;padding-bottom:6px!important;margin-top:0!important}#overlay.tight2 #os{line-height:1.32!important;font-size:92%!important}#overlay.tight2 #ot{transform:scale(.86);margin:-6px 0!important}
 </style>
 </head>
 <body>
@@ -5769,14 +5770,16 @@ function showOverlay(title,body,btnTxt,action,bgColor='rgba(8,16,32,0.55)'){
   ot.innerHTML=title;os.innerHTML=(/結束|失敗/.test(title)&&!/<img/.test(body)?`<img src="${n37lose()}" style="width:290px;height:100px;margin:-4px auto 2px;display:block" alt="">`:'')+body.replace(/<br>\s*<br>/g,'<span class="gap"></span>');document.getElementById('overlay').scrollTop=0;
   sb.textContent=btnTxt;sb.dataset.action=action;
   document.getElementById('backBtn').style.display='none'; // 預設隱藏回到主頁
-  document.getElementById('overlay').style.display='flex';document.getElementById('overlay').style.visibility='';
+  document.getElementById('overlay').style.display='flex';document.getElementById('overlay').style.visibility='';ovFit();setTimeout(ovFit,0);
 }
 
+// 新版60：劇情文字太長時自動排緊一點，按鈕不會被擠到畫面外
+function ovFit(){const o=document.getElementById('overlay');if(!o||getComputedStyle(o).display==='none')return;o.classList.remove('tight','tight2');if(o.scrollHeight>o.clientHeight+1)o.classList.add('tight');if(o.scrollHeight>o.clientHeight+1)o.classList.add('tight2');}
 function showChapterOverlay(title,body,nextTxt,nextAction,bgColor='rgba(8,16,32,0.55)'){
   showOverlay(title,body,'▶ 繼續遊戲',nextAction,bgColor);
   if(!challengeMode){
     const bb=document.getElementById('backBtn');
-    bb.style.display='';
+    bb.style.display='';ovFit();
   }
 }
 
