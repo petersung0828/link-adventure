@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版52</title>
+<title>林克大冒險 新版53</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -5898,6 +5898,7 @@ function spawnParticles(x,y,color,n){
   }
 }
 function spawnFloatText(x,y,text,color){
+  {let n=0;for(const f of floatTexts)if(f.life>0.5&&Math.abs(f.x-x)<44&&Math.abs(f.y-y)<30)n++;if(n){n=Math.min(n,6);x+=(n%2?1:-1)*Math.ceil(n/2)*24;y-=(n%3)*10;}} // 新版53：同時冒出來的數字左右錯開，不要疊成一團
   floatTexts.push({x,y,text,color,life:1,vy:-1.8});
 }
 function spawnExplosion(x,y){
@@ -9570,8 +9571,8 @@ function drawMenuScene(t,dt){
 // ── 繪圖 ──
 // 新版51：整個遊戲世界往上抬 LIFT 格，讓地面從技能列上面露出來；介面那一層不動
 const LIFT=24;let LIFTON=0;
-{const m=cv.getContext("2d"),st=m.setTransform.bind(m);m.setTransform=function(a,b,c,d,e,f){return LIFTON&&typeof a==="number"?st(a,b,c,d,e,f-LIFT*RS):st.apply(null,arguments);};}
-function liftOff(){if(!LIFTON)return;LIFTON=0;const L=Math.round(LIFT*RS),h=cv.height,s=Math.round(6*RS);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.filter="none";ctx.drawImage(cv,0,h-L-s,cv.width,s,0,h-L,cv.width,L);const g=ctx.createLinearGradient(0,h-L,0,h);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.5)");ctx.fillStyle=g;ctx.fillRect(0,h-L,cv.width,L);ctx.restore();ctx.setTransform(RS,0,0,RS,0,0);}
+{const m=cv.getContext("2d"),st=m.setTransform.bind(m);m.setTransform=function(a,b,c,d,e,f){return LIFTON&&typeof a==="number"?st(a,b,c,d,e,f-Math.round(LIFT*RS)):st.apply(null,arguments);};}
+let LST=null;function liftOff(){if(!LIFTON)return;LIFTON=0;const L=Math.round(LIFT*RS),h=cv.height,s=Math.round(8*RS);if(!LST){LST={c:document.createElement("canvas"),n:0};LST.c.width=LST.c.height=1;LST.x=LST.c.getContext("2d");}if(LST.n++%20===0){LST.x.globalCompositeOperation="copy";LST.x.drawImage(cv,0,h-L-s,cv.width,s,0,0,1,1);} /* 每 20 格才取一次地面的平均顏色，平常只畫單色，省效能 */ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";ctx.filter="none";ctx.drawImage(LST.c,0,0,1,1,0,h-L,cv.width,L);const g=ctx.createLinearGradient(0,h-L,0,h);g.addColorStop(0,"rgba(0,0,0,.12)");g.addColorStop(1,"rgba(0,0,0,.55)");ctx.fillStyle=g;ctx.fillRect(0,h-L,cv.width,L);ctx.restore();ctx.setTransform(RS,0,0,RS,0,0);}
 function draw(){const w=W;W=VW;try{camStep();draw0();}finally{W=w;LIFTON=0;}}
 function draw0(){
   if(duelMode&&duelBg&&chapter===0){chapter=duelBg;try{draw1();}finally{chapter=0;}}else draw1();
@@ -11852,7 +11853,7 @@ const RF39={3:0.34,5:0.2,8:0.24,13:0,22:0.36,23:0.4,26:0.36,28:0.26,31:0.42,33:0
 let RFx=null;
 function n39reflect(t){
   if(god||dungeonActive||bloodField||BLM.off===2)return;const th=TH(),a=Math.max(menuScene?0:RF39[chapter]||0,th.snow||th===THEMES[13]?0:env.wet*0.46);if(a<0.03)return;
-  const w=480,h=48,src=78,o=RFx||(RFx=document.createElement('canvas'));if(o.width!==w){o.width=w;o.height=h;}const c=o.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(cv,0,(FLOOR-src-(LIFTON?LIFT:0))*RS,cv.width,src*RS,0,0,w,h);
+  const w=480,h=48,src=78,o=RFx||(RFx=document.createElement('canvas'));if(o.width!==w){o.width=w;o.height=h;}const c=o.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(cv,0,(FLOOR-src)*RS-(LIFTON?Math.round(LIFT*RS):0),cv.width,src*RS,0,0,w,h);
   const y0=FLOOR+4,hh=H-y0,n=9;ctx.save();ctx.beginPath();ctx.rect(0,y0,VW,hh);ctx.clip();
   for(let i=0;i<n;i++){const u=i/n,dx=Math.sin(t*1.9+i*1.3)*(0.5+u*2.6),sh=h/n;ctx.globalAlpha=a*(1-u*0.62);ctx.save();ctx.translate(dx,y0+(i+1)*hh/n);ctx.scale(1,-1);ctx.drawImage(o,0,h-(i+1)*sh,w,sh,-4,0,VW+8,hh/n+0.4);ctx.restore();}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const x=(rnd(i*7)*VW+Math.sin(t*0.4+i)*14),y=y0+5+rnd(i*3)*22,q=Math.max(0,Math.sin(t*1.3+i*2.1));ctx.fillStyle=css(LG.c,0.3*a*q);ell(x,y,16+rnd(i)*22,0.8);ctx.fill();}
