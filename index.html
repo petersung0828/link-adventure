@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版49</title>
+<title>林克大冒險 新版50</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -12793,7 +12793,8 @@ function xmNear(p){let b=null,d=1e9;if(!xm)return null;for(const i of xm.I){if(i
 function xmUse(p,dn){if(!xm||!canAct(p))return;const i=xmNear(p);if(!i||dn&&i.nd)return;i.fn(p,i);}
 // 紅寶石：每一關藏三顆
 function addRel(x,X,Y){(x.R=x.R||[]).push({x:X,y:Y});}
-function tickRel(x,dt){for(const r of x.R||[]){if(r.got){r.t+=dt;continue;}for(const p of players())if(Math.abs(p.x+16-r.x)<30&&Math.abs(p.y+22-r.y)<36){r.got=1;r.t=0;x.rel++;xSeq([784,988,1318,1568],70);spawnParticles(r.x,r.y,'#ff6ab0',30);spawnFloatText(r.x,r.y-24,`紅寶石 ${x.rel} / 3`,'#ffb0d8');explosions.push({x:r.x,y:r.y,r:6,life:1});break;}}}
+function tickRel(x,dt){for(const r of x.R||[]){if(r.got){r.t+=dt;continue;}{let n=null,nd=130;for(const p of players()){const d=Math.hypot(p.x+16-r.x,p.y+22-r.y);if(d<nd){nd=d;n=p;}}if(n&&nd>1){const v=Math.min(nd,(3+(130-nd)*0.06)*dt);r.x+=(n.x+16-r.x)/nd*v;r.y+=(n.y+22-r.y)/nd*v;}} // 新版50：靠近就會自己飛過來
+  for(const p of players())if(Math.abs(p.x+16-r.x)<42&&Math.abs(p.y+22-r.y)<50){r.got=1;r.t=0;x.rel++;xSeq([784,988,1318,1568],70);spawnParticles(r.x,r.y,'#ff6ab0',30);spawnFloatText(r.x,r.y-24,`紅寶石 ${x.rel} / 3`,'#ffb0d8');explosions.push({x:r.x,y:r.y,r:6,life:1});break;}}}
 function drawRel(x,t){for(const r of x.R||[]){if(r.got&&r.t>30)continue;const k=r.got?r.t/30:0;ctx.save();ctx.globalAlpha=1-k;ctx.translate(r.x,r.y+Math.sin(t*2.6+r.x)*4-k*40);for(let i=0;i<6;i++){const a=t*0.9+i*1.047;ctx.strokeStyle=`rgba(255,170,220,${0.35*(1-k)})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.cos(a)*16,Math.sin(a)*16);ctx.lineTo(Math.cos(a)*24,Math.sin(a)*24);ctx.stroke();}ctx.scale(Math.cos(t*2+r.x)*0.25+0.85+k,1+k);MATD.relic();ctx.restore();}}
 // ── 鏡頭 ──
 function xmCam(now){
@@ -13112,7 +13113,7 @@ XG.guard={n:'保護村民',i:'🏘️',c:'#8fe08a',song:'boss',help:1,sub:['黃�
     link.x=640;crew().slice(1).forEach((p,i)=>p.x=760+i*44);
     x.hs=[{x:560,w:150,k:0},{x:745,w:130,k:1},{x:925,w:150,k:2}].map(h=>({...h,hp:100,fire:0,sh:0}));
     for(const h of x.hs){x.S.push({x:h.x-h.w/2-8,y:FLOOR-86,w:h.w+16,one:1,t:'roof'});h.top=FLOOR-(h.k===1?172:152);x.S.push({x:h.x-22,y:h.top,w:44,one:1,t:'roof'});x.I.push({x:h.x,y:FLOOR,r:62,txt:'救火',can:()=>h.fire>0&&h.hp>0,fn:p=>{h.fire=0;h.wet=60;noise(0.5,3000,800,0.3);for(let i=0;i<30;i++)particles.push({x:p.x+16,y:p.y+10,vx:(h.x-p.x)/40+(Math.random()-0.5)*4,vy:-5-Math.random()*4,life:1,color:'#8fd8ff',r:3});spawnFloatText(h.x,FLOOR-110,'火滅了！','#9fe4ff');}});}
-    addRel(x,560,FLOOR-196);addRel(x,745,FLOOR-288);addRel(x,925,FLOOR-196);
+    addRel(x,560,FLOOR-196);addRel(x,745,FLOOR-236);addRel(x,925,FLOOR-196);
     x.vl=['old','girl','boy','man','aunt'].map((k,i)=>({k,x:610+i*62,st:'free',vx:0,t:Math.random()*90,d:1,y:FLOOR}));
     x.sp=[290,430,1060,1200].map((X,i)=>({x:X,lv:0,cd:0,k:'tower'}));x.bar=[190,1260].map(X=>({x:X,lv:0,hp:0,k:'bar'}));
     for(const s of x.sp)x.I.push({x:s.x,y:FLOOR,r:34,txt:()=>s.lv>=3?'':`${s.lv?'升級箭塔':'蓋箭塔'}（${this.cost(s)} 金幣）`,can:()=>s.lv<3,fn:p=>this.build(x,s,p)});
