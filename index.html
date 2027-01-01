@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版57</title>
+<title>林克大冒險 新版58</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -5999,7 +5999,7 @@ function gameover(){
     const enOvG=document.getElementById('enStageOv');if(enOvG)enOvG.style.display='none';
     skillTreeOpen=false;const skOvG=document.getElementById('skillTreeOv');if(skOvG)skOvG.style.display='none';
     if(hz){hzOver();return;}
-    showOverlay('遊戲結束 💀',`${chName}<br>金幣剩餘：${gold}`,'重新開始','restart');
+    showOverlay('遊戲結束 💀',`${chName}<br>金幣剩餘：${gold}`,storyMode&&!duelMode&&!practiceMode?'🗺️ 回到地圖':'重新開始','restart'); // 新版58：正常模式按了是回地圖，按鈕就照實寫
   }
 }
 
@@ -8741,10 +8741,10 @@ function renderBag(){
   const L=bagItems(),it=L[bagSel]||L[0],act=(t,dis,x='')=>`<div class="bg-act"><button class="go" ${dis?'disabled':''} onclick="bagUse()">${t}</button>${x}</div>`;
   const grow=(w,base,A,cur)=>{const mx=w.lv>=W_MAX,df=A-cur;return`<p class="big">攻擊力 ${A}${it.on?'':` <small style="color:${df>=0?'#8ff0a8':'#ff9a9a'}">${df>=0?'+':''}${df}</small>`}</p><p>底攻 ${base} × ${wMult(w).toFixed(1)} 倍（最高 3.0）</p><div class="bg-bar"><b style="width:${mx?100:w.xp/wNeed(w.lv)*100}%"></b></div><p>${mx?'已滿等':`經驗 ${Math.floor(w.xp)} / ${wNeed(w.lv)}　下一級 ×${(wMult(w)+0.1).toFixed(1)}`}</p>`;};
   let d=`<h3 style="color:${it.c}">${n37icon(it)} ${it.n}</h3>`;
-  if(it.w)d+=`<p>${WEAPONS[it.w.t].d}</p>`+grow(it.w,wBase(it.w),wAtk(it.w),wAtk(eqW()))+act(it.on?'裝備中':'裝備',it.on,`<button ${it.on?'disabled':''} onclick="bagBreak()" ${GMYTH[it.w.t]?'hidden':''}>分解換經驗</button>`);
+  if(it.w)d+=`<p>${WEAPONS[it.w.t].d}</p>`+grow(it.w,wBase(it.w),wAtk(it.w),wAtk(eqW()))+act(it.on?'裝備中':'裝備',it.on,`<button ${it.on?'disabled':''} onclick="bagBreak()" ${GMYTH[it.w.t]?'hidden':''}>分解換經驗</button>`)+(it.on&&!GMYTH[it.w.t]?`<p style="color:#aab8d0;font-size:12px;margin-top:6px">手上這一把不能分解。${bag.w.length>1?'想分解要先換裝別把武器':'打怪撿到別的武器後，可以把不要的分解成經驗'}</p>`:'');
   else if(it.b)d+='<p>按 2 射箭，箭不會用完</p>'+grow(it.b,BOWS[it.b.r].base,bAtk(it.b),bAtk(eqB()))+act(it.on?'裝備中':'裝備',it.on);
-  else if(it.k)d+=`<p class="big">${POTS[it.k].d}</p><p>持有 ${bag.p[it.k]} 瓶</p>`+act('使用',!bag.p[it.k]);
-  else if(it.d)d+=`<p class="big">${it.d.d}</p><p>材料：${Object.entries(it.d.need).map(([k,n])=>`${FOODS[k].i}${FOODS[k].n} ${bag.f[k]}/${n}`).join('　')}</p>`+act('煮來吃',!canCook(it.d));
+  else if(it.k)d+=`<p class="big">${POTS[it.k].d}</p><p>持有 ${bag.p[it.k]} 瓶</p>`+act('使用',!bag.p[it.k])+(bag.p[it.k]?'':`<p style="color:#aab8d0;font-size:12px;margin-top:6px">這種藥水用完了，可以跟商人買</p>`);
+  else if(it.d)d+=`<p class="big">${it.d.d}</p><p>材料：${Object.entries(it.d.need).map(([k,n])=>`${FOODS[k].i}${FOODS[k].n} ${bag.f[k]}/${n}`).join('　')}</p>`+act('煮來吃',!canCook(it.d))+(canCook(it.d)?'':`<p style="color:#aab8d0;font-size:12px;margin-top:6px">材料還不夠，打怪會掉食材</p>`);
   else{const s=SHIELDS[it.s];d+=`<p class="big">擋下 ${Math.round((1-s.blk)*100)}% 傷害</p><p>防禦力 +${s.def}<br>盾力消耗 ${Math.round(s.cost*100)}%<br>完美格擋時間 ${(s.win/60).toFixed(2)} 秒</p>`+act(it.on?'裝備中':'裝備',it.on);}
   const foods=bagTab===4?`<p class="bg-food">${Object.keys(FOODS).map(k=>`${FOODS[k].i} ${FOODS[k].n} ×${bag.f[k]}`).join('　　')}</p>`:'';
   document.getElementById('bagOv').innerHTML=`<div class="bg-card"><header><b>🎒 揹包</b><span>❤️ ${hp}/${maxHp}　⚔️ ${atk}　🛡️ ${def}</span><button onclick="closeBag()">關閉（空白鍵）</button></header>
