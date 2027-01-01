@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版54</title>
+<title>林克大冒險 新版55</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -9748,7 +9748,7 @@ const ACT={ // 動作對照
   bag:d=>d&&openBag(),bow1:d=>d&&startBow(link),el1:d=>d&&switchArrow(link),el2:d=>d&&link2&&switchArrow(link2),help1:d=>d&&summonHelper(link),help2:d=>d&&link2&&summonHelper(link2),bow2:d=>d&&link2&&startBow(link2),
   pause:d=>{if(!d)return;if(shopOpen)document.getElementById('shopClose').click();else if(skillTreeOpen)closeSkillTree();else pauseGame();}
 };
-for(const k in ACT){const f=ACT[k],n=k.replace(/[12]$/,''),two=/2$/.test(k);ACT[k]=d=>{if(d&&two&&xm&&xm.G.fun&&!link2)return;if(d&&xm&&xm.G.key&&xm.G.key(two?link2:link,n))return;f(d);};} // 派對、村莊的按鍵規則
+for(const k in ACT){const f=ACT[k],n=k.replace(/[12]$/,''),two=/2$/.test(k);ACT[k]=d=>{if(d&&two&&xm&&xm.G.fun&&!link2)return;if(d&&xm&&xm.G.key&&xm.G.key(two?link2:link,n)){const kl=FBK[n];if(kl&&xm.fbK&&state==='playing'&&!xm.end&&!xm.fbK.includes(kl)&&!(xm.fbT>performance.now())){xm.fbT=performance.now()+2500;addMsg('🚫 這個玩法用不到這一招（能用的在下面那一排）','#aab8d0');}return;}f(d);};} const FBK={fire:'3',ice:'4',thun:'5',cave:'6',help:'C',aura:'R',el:'G',tree:'T',roll:'X'}; // 新版55：按到停用的招式會提示 // 派對、村莊的按鍵規則
 const K_COMMON={KeyA:'l1',KeyD:'r1',KeyS:'d1',KeyW:'jump1',KeyX:'roll1',Digit1:'atk1',KeyJ:'atk1',KeyQ:'g1',KeyK:'g1',Digit2:'bow1',Digit3:'fire1',Digit4:'ice1',Digit5:'thun1',Digit6:'cave',Tab:'bag',KeyR:'aura',KeyC:'help1',KeyE:'pot1',KeyF:'use',KeyG:'el1',KeyT:'tree',Escape:'pause',KeyP:'pause'};
 const K_SOLO={...K_COMMON,ArrowLeft:'l1',ArrowRight:'r1',ArrowDown:'d1',ArrowUp:'jump1',Space:'bag'};
 const K_DUO={...K_COMMON,Space:'jump1',ArrowLeft:'l2',ArrowRight:'r2',ArrowDown:'d2',ArrowUp:'jump2',KeyO:'roll2',Numpad4:'roll2',Slash:'atk2',Enter:'atk2',NumpadEnter:'atk2',Numpad1:'atk2',ShiftRight:'g2',Numpad0:'g2',Comma:'fire2',KeyM:'ice2',KeyN:'thun2',Period:'bow2',Numpad2:'bow2',KeyL:'el2',Semicolon:'pot2',Quote:'help2',Numpad3:'pot2'};
@@ -14022,7 +14022,7 @@ function funPick(k){funSel=k;beep(640,0.05,'triangle',0.1);xmHub('fun');}
 function funDiff(){hubClose();xEl('chapterSelect').style.display='none';xEl('diffSelect').style.display='';}
 function funBack(){if(hubTab==='fun'&&funSel){funSel='';xmHub('fun');return;}hubClose();}
 // 每個新玩法的技能格：按鍵、名字、冷卻
-function funBar(L,p=link,y0=0){const n=L.length,w=74,x0=VW/2-n*w/2+(twoPlayerMode?(p===link?-VW/4+6:VW/4-6):0),y=H-31-y0;L.forEach((s,i)=>{const x=x0+i*w,cd=s.cd>0?clamp(s.cd/(s.mx||60),0,1):0;ctx.fillStyle=s.on?'rgba(120,84,20,.95)':'rgba(10,14,36,.88)';RR(x+2,y,w-4,27,8);ctx.fill();ctx.strokeStyle=cd?'#5a628c':s.c||'#e8b65a';ctx.lineWidth=1.6;ctx.stroke();if(cd){ctx.save();RR(x+2,y,w-4,27,8);ctx.clip();ctx.fillStyle='rgba(120,140,200,.4)';ctx.fillRect(x+2,y,(w-4)*(1-cd),27);ctx.restore();}ctx.fillStyle='#ffe9bd';RR(x+6,y+6,18,15,4);ctx.fill();ctx.font='900 10.5px "Noto Sans TC","Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.fillStyle='#2a1604';ctx.fillText(s.k,x+15,y+17.5);label(s.n,x+27,y+18,cd?'#8f98bd':'#fff',11,'left');});}
+function funBar(L,p=link,y0=0){if(xm)xm.fbK=L.map(s=>String(s.k));const n=L.length,w=74,x0=VW/2-n*w/2+(twoPlayerMode?(p===link?-VW/4+6:VW/4-6):0),y=H-31-y0;L.forEach((s,i)=>{const x=x0+i*w,cd=s.cd>0?clamp(s.cd/(s.mx||60),0,1):0;ctx.fillStyle=s.on?'rgba(120,84,20,.95)':'rgba(10,14,36,.88)';RR(x+2,y,w-4,27,8);ctx.fill();ctx.strokeStyle=cd?'#5a628c':s.c||'#e8b65a';ctx.lineWidth=1.6;ctx.stroke();if(cd){ctx.save();RR(x+2,y,w-4,27,8);ctx.clip();ctx.fillStyle='rgba(120,140,200,.4)';ctx.fillRect(x+2,y,(w-4)*(1-cd),27);ctx.restore();}ctx.fillStyle='#ffe9bd';RR(x+6,y+6,18,15,4);ctx.fill();ctx.font='900 10.5px "Noto Sans TC","Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.fillStyle='#2a1604';ctx.fillText(s.k,x+15,y+17.5);label(s.n,x+27,y+18,cd?'#8f98bd':'#fff',11,'left');});}
 // 勇者小人：先畫好再貼上（跑步 10 格、站著、揮劍 4 格）
 function heroPic(pal,o,q){const st=o.atk!==undefined?'a'+Math.min(3,o.atk*4|0):o.air?'j':o.run?'r'+(((q*10|0)%10)+10)%10:o.gd?'g':o.hurt?'h':'s';fr41(`hr${pal}${st}`,46,74,8,()=>{const p={};if(st[0]==='a')Object.assign(p,{atk:{i:1,t:[1,5,9,13][+st[1]]}});if(st==='j')Object.assign(p,{onGround:false,vy:-3});if(st[0]==='r')Object.assign(p,{vxs:4,anim:(+st[1])/10*Math.PI*2});if(st==='g')p.guardK=1;if(st==='h')p.hurtT=9;ptHero(0,0,pal,1,p);});}
 
