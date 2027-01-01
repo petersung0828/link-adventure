@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版60</title>
+<title>林克大冒險 新版61</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -516,6 +516,7 @@ body.big #bigFix{opacity:.4;padding:3px 9px;font-size:11px;top:2px;left:2px}body
 #bugOv pre{margin:0;flex:1;min-height:90px;overflow:auto;padding:9px 11px;border-radius:9px;background:#0a0f26;border:1px solid #33457e;font:12.5px/1.6 Consolas,"Noto Sans TC",monospace;color:#bfe2ff;white-space:pre-wrap;word-break:break-all;user-select:text}
 #bugOv footer{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #bugOv button{padding:8px 18px;border-radius:11px;border:1.5px solid #d9a545;background:linear-gradient(180deg,#3a5298,#1c2a5c);color:#fff;font:800 14px LinkIcon,"Noto Sans TC",sans-serif;cursor:pointer}#bugOv button.ok{background:linear-gradient(180deg,#ffd76a,#e09a24);color:#2a1604}
+#pauseOv .pz-card{display:flex!important;flex-direction:column;overflow:hidden!important}#pauseOv #pzTitle{align-self:center;flex:none}#pauseOv #pauseBody{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d9a545 transparent;padding-right:4px}#pauseOv .pz-act{flex:none;padding-top:8px}#pauseOv #pauseBody .pz-tabs{position:sticky;top:0;z-index:2;background:#1b2757;padding-bottom:5px;margin-bottom:2px} /* 新版61：暫停選單只捲中間的說明，下面的按鈕永遠看得到 */
 #overlay.tight{padding-top:10px!important;padding-bottom:10px!important;gap:4px!important}#overlay.tight #os{line-height:1.5!important}#overlay.tight #os .gap{height:5px!important;margin:0!important}#overlay.tight #startBtn,#overlay.tight #backBtn{padding-top:6px!important;padding-bottom:6px!important;margin-top:0!important}#overlay.tight2 #os{line-height:1.32!important;font-size:92%!important}#overlay.tight2 #ot{transform:scale(.86);margin:-6px 0!important}
 </style>
 </head>
@@ -9900,7 +9901,7 @@ document.getElementById('flapCv').addEventListener('mousedown',()=>document.disp
 // PS5 手把：遊戲、選單、揹包、小遊戲、打名字都能用
 // ══════════════════════════════════════════════════════════════
 const PB={X:0,O:1,S:2,T:3,L1:4,R1:5,L2:6,R2:7,CR:8,OP:9,L3:10,R3:11,U:12,D:13,L:14,R:15,PS:16,TP:17};
-const PAD_HELP=[['左搖桿','移動，往下推＝蹲下'],['✕','跳（可以跳兩下）'],['□','攻擊，連按三段；按住集氣，放開大攻擊'],['△','弓箭'],['○','翻滾；商人旁邊是說話'],['L1（按住）','舉盾'],['R1','喝血瓶'],['L2','避火罩'],['R2','召喚隊友'],['方向鍵 ↑ → ↓ ←','火球・雪刀・雷擊・減速'],['L3（按下左搖桿）','換箭：火・冰・雷'],['R3（按下右搖桿）','技能樹'],['觸控板（按下）','打開揹包'],['Options','暫停'],['Create','小遊戲'],['PS 鍵','選音樂'],['右搖桿往上推住','看廣告'],['右搖桿往下推住','全螢幕開關']];
+const PAD_HELP=[['左搖桿','移動，往下推＝蹲下'],['✕','跳（可以跳兩下）'],['□','攻擊，連按三段；按住集氣，放開大攻擊'],['△','弓箭'],['○','翻滾；商人旁邊是說話'],['L1（按住）','舉盾'],['R1','喝血瓶'],['L2','避火罩'],['R2','召喚隊友'],['方向鍵 ↑ → ↓ ←','火球・雪刀・雷擊・減速'],['L3（按下左搖桿）','換箭：火・冰・雷'],['R3（按下右搖桿）','技能樹'],['觸控板（按下）','打開揹包'],['Options','暫停'],['Create','小遊戲'],['PS 鍵','選音樂'],['右搖桿往上推住','看廣告'],['右搖桿往下推住','全螢幕開關'],['右搖桿上下（選單裡）','說明文字太長時可以捲動']];
 let padAsk=false,padShow=false,padCount=0,padPrev=[],padHeld=[{},{}],padDir='',padDirT=0,padEl=null,padPos=null,padAdT=0,padBigT=0,padHp=100,padToastT=0;
 function padOn(p){return padShow&&(p!==link2||padCount>1);}
 function padToast(t){const e=document.getElementById('padToast');e.textContent=t;e.style.display='block';clearTimeout(padToastT);padToastT=setTimeout(()=>e.style.display='none',2600);}
@@ -9975,7 +9976,10 @@ function padBack(){
   if(state==='paused'){resumeGame();return;}
   const t=padTargets().find(t=>t.e&&t.e.tagName==='BUTTON'&&/^(←|↩|撤退)|返回/.test(t.e.textContent.trim()));if(t)t.e.click();
 }
+// 新版61：選單裡有要捲的說明文字時，右搖桿上下可以捲
+function padScrollEl(){if(state==='playing')return null;let best=null;for(const e of document.querySelectorAll('#pauseBody,#xmOv,#overlay,#skillTreeOv,.pz-card,.mu-card,#dexOv .dx')){if(e.scrollHeight<=e.clientHeight+4)continue;if(!/(auto|scroll)/.test(getComputedStyle(e).overflowY))continue;const r=e.getBoundingClientRect();if(r.width<40||r.height<40)continue;best=e;}return best;}
 function padMenu(p,hit,dir,rep){
+  if(Math.abs(p.ry||0)>0.35){const S=padScrollEl();if(S)S.scrollTop+=p.ry*12;}
   if(state==='idle')for(const[k,c]of[[PB.U,'U'],[PB.D,'D'],[PB.L,'L'],[PB.R,'R']])if(hit(k))secretKey(c);
   const T=padTargets();if(!T.length){padRing(null);return;}
   let t=padFind(T);
@@ -10047,7 +10051,7 @@ function padLoop(){
   // 選單用：按住方向會連續移動
   const d=dirs.find(x=>x.d),dir=d?d.d:'';let rep=false;
   if(dir!==padDir){padDir=dir;rep=!!dir;padDirT=now+380;}else if(dir&&now>padDirT){rep=true;padDirT=now+140;}
-  if(L[0].ry>0.7){if(++padBigT===30)toggleBig();}else padBigT=0;
+  if(L[0].ry>0.7&&!padScrollEl()){if(++padBigT===30)toggleBig();}else padBigT=0;
   const any=k=>hits.some(h=>h(k));any.any=hits.some(h=>h.any);
   if(flapActive||snakeActive||flap2PActive||snake2PActive||duelSnakeActive){padMini(L,hits,dirs);return;}
   if(state==='playing'&&bagOpen){padBag(L[0],any,dir,rep);return;}
