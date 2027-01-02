@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版78</title>
+<title>林克大冒險 新版79</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -15278,7 +15278,7 @@ XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:
         if(s.st===1){s.sk-=dt;if(s.sk<=0){if(q.A==='v'){s.off=1;s.st=3;if(p.on===s){p.on=null;p.onGround=false;}spawnParticles(s.x+20,s.y+20,'#e8e0d0',14);noise(0.1,300,1200,0.18);}else if(q.A==='a'){if(!near(s,-2)){s.off=0;s.st=3;spawnParticles(s.x+20,s.y+20,'#ffffff',14);beep(620,0.07,'triangle',0.12);}}else s.st=2;}}
         if(s.qm>0&&s.st!==2)s.qm-=dt;
         if(s.st===2){s.qm=14;const ox=s.x,oy=s.y;
-          if(q.A==='m'){const tx=s.x0+q.dx*q.n*40,ty=s.y0+q.dy*q.n*40,sp=q.S[1]*dt;s.x+=clamp(tx-s.x,-sp,sp);s.y+=clamp(ty-s.y,-sp,sp);if(q.dx&&p.on!==s&&p.x+p.w>s.x+1&&p.x<s.x+39&&p.y+p.h>s.y+6&&p.y<s.y+34)p.x=clamp(q.dx>0?s.x+40:s.x-p.w,0,x.w-p.w);if(s.x===tx&&s.y===ty)s.st=3;}
+          if(q.A==='m'){const tx=clamp(s.x0+q.dx*q.n*40,0,x.w-40),ty=clamp(s.y0+q.dy*q.n*40,Math.min(s.y0,FLOOR-(MKH-1)*40),FLOOR-40),sp=q.S[1]*dt; /* 新版79：機關磚不會跑到關卡外面 */s.x+=clamp(tx-s.x,-sp,sp);s.y+=clamp(ty-s.y,-sp,sp);if(q.dx&&p.on!==s&&p.x+p.w>s.x+1&&p.x<s.x+39&&p.y+p.h>s.y+6&&p.y<s.y+34)p.x=clamp(q.dx>0?s.x+40:s.x-p.w,0,x.w-p.w);if(q.dy<0&&p.x+p.w>s.x+3&&p.x<s.x+37&&p.y+p.h>s.y&&p.y+p.h<s.y+24&&p.vy>=0){p.y=s.y-p.h;p.vy=0;p.on=s;p.onGround=true;}if(s.x===tx&&s.y===ty)s.st=3;}
           else{s.vy=Math.min(q.S[4],(s.vy||q.S[1]*0.4)+q.S[3]*dt);s.y+=s.vy*dt;const hitP=p.on!==s&&!(p.invTimer>0)&&p.x+p.w>s.x+5&&p.x<s.x+35&&p.y<s.y+40&&p.y+p.h>s.y+30,land=s.y+40>=FLOOR||x.S.some(o=>o!==s&&!o.off&&o.solid&&o.t!=='gr'&&o.x<s.x+38&&o.x+o.w>s.x+2&&o.y<s.y+40&&o.y>s.y);
             if(hitP||land){s.off=1;s.st=3;if(p.on===s){p.on=null;p.onGround=false;}for(let i=0;i<10;i++)particles.push({x:s.x+4+i*3.4,y:s.y+30,vx:(Math.random()-0.5)*4,vy:-Math.random()*3,life:0.8,color:i%2?'#b89a78':'#e8d8c0',r:3});noise(0.14,200,900,0.24);shake(4);if(hitP){hurtPlayer(p,12,{srcX:s.x+20,name:'掉下來的磚塊',min:6,unblockable:true});if(state!=='playing')return;}}}
           s.dx=s.x-ox;s.dy=s.y-oy;if(s.st===3)s.dx=s.dy=0;}}
@@ -15310,9 +15310,9 @@ XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:
 function mkSay(t){try{const S=window.speechSynthesis;if(!S||typeof SpeechSynthesisUtterance==='undefined')return;const V=S.getVoices().filter(v=>/^zh/i.test(v.lang)&&v.localService),v=V.find(v=>/TW|Hant/i.test(v.lang+' '+v.name))||V[0];if(!v)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=1.05;u.volume=0.9;S.cancel();S.speak(u);}catch(_){}} // 只用電腦自己內建的語音，不連網路；沒有中文語音就只顯示文字
 try{window.speechSynthesis&&window.speechSynthesis.getVoices();}catch(_){}
 function mkRiders(x){x.rd=[];for(const s of x.tq){if(s.q.A==='a')continue;const R=new Set(),add=o=>{if(!o||o===s)return;const a=o.x!=null?'x':'X',b=o.y!=null?'y':'Y';if(typeof o[a]==='number'&&o[a]>=s.x0-6&&o[a]<s.x0+40&&o[b]<s.y0&&o[b]>=s.y0-84)R.add(o);}; // 新版78：放在機關磚上面的東西會跟著磚塊走
-    for(const k of['pk','sp','cn','sg'])(x[k]||[]).forEach(add);x.S.forEach(o=>{if(!o.q&&o.t==='mk'&&o.w<40)add(o);});x.dr.forEach(o=>{if('skdjntgch'.includes(String(o.v)[0]))add(o);});if(R.size)x.rd.push({s,R:[...R],lx:s.x,ly:s.y,f:0});}}
+    for(const k of['pk','sp','cn','sg'])(x[k]||[]).forEach(add);x.S.forEach(o=>{if(!o.q&&o.t==='mk'&&o.w<40)add(o);});x.dr.forEach(o=>{if('skdjntgchF'.includes(String(o.v)[0]))add(o);});const fl=x.fx>=s.x0&&x.fx<s.x0+40&&Math.abs(x.fy-s.y0)<3;if(R.size||fl)x.rd.push({s,R:[...R],lx:s.x,ly:s.y,f:0,fl});}}
 function mkRide(x,dt){for(const g of x.rd){const s=g.s;let dx=s.x-g.lx,dy=s.y-g.ly;g.lx=s.x;g.ly=s.y;if(s.off&&!g.gone){g.gone=1;let t=FLOOR;for(const o of x.S)if(!o.off&&(o.solid||o.one)&&o.t!=='gr'&&o!==s&&!g.R.includes(o)&&o.x<s.x+30&&o.x+o.w>s.x+10&&o.y>=s.y-2&&o.y<t)t=o.y;g.f=Math.max(0,t-s.y);}
-    if(g.f>0){const d=Math.min(g.f,9*dt);g.f-=d;dy+=d;}if(dx||dy)for(const o of g.R){if(o.x!=null)o.x+=dx;else o.X+=dx;if(o.y!=null)o.y+=dy;else o.Y+=dy;}}}
+    if(g.f>0){const d=Math.min(g.f,9*dt);g.f-=d;dy+=d;}if((dx||dy)&&g.fl){x.fx+=dx;x.fy+=dy;}if(dx||dy)for(const o of g.R){if(o.x!=null)o.x+=dx;else o.X+=dx;if(o.y!=null)o.y+=dy;else o.Y+=dy;}}}
 function mkSpan(x,e){const gy=e.gy,blk=c=>c<0||c>=MKW||x.S.some(s=>!s.off&&s.solid&&s.t!=='gr'&&s.x<c*40+36&&s.x+s.w>c*40+4&&s.y<gy-4&&s.y+s.h>gy-36)||!(gy>=FLOOR-1||x.S.some(s=>!s.off&&(s.solid||s.one)&&Math.abs(s.y-gy)<3&&s.x<=c*40+20&&s.x+s.w>=c*40+20));let c=clamp(Math.floor((e.x+e.w/2)/40),0,MKW-1),a=c,b=c;while(!blk(a-1))a--;while(!blk(b+1))b++;e.x0=a*40;e.x1=Math.max(e.x0,(b+1)*40-e.w);}
 function mkMobs(x,dt){let n=0;for(const s of x.tq)n+=(s.st===3?2:0)+(s.off?1:0);const ch=n!==x.tqn;x.tqn=n; // 新版78：怪物會跟著機關磚走、磚塊不見了會掉下去、不會穿過或陷在機關磚裡
   for(const e of enemies){if(e.dead||e.isBoss||e.fl)continue;const cx=e.x+e.w/2,on=x.tq.find(s=>!s.off&&s.st===2&&Math.abs(s.y-(s.dy||0)-e.gy)<3&&cx>s.x-(s.dx||0)-2&&cx<s.x-(s.dx||0)+42);
