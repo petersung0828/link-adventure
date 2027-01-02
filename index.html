@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版63</title>
+<title>林克大冒險 新版64</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -1559,7 +1559,8 @@ function tele(e){
   if(e.isGoblin&&e.atkPhase===1)return{k:clamp(1-e.atkTimer/TELE.mob,0,1),left:e.atkTimer,R:58,side:e.facing||1};
   return null;
 }
-function drawEnemy(e,t){bigAt(e.x+e.w/2,e.y+e.h,e.isBoss||e.isGan||e.isDrg||e.isSage||e.isLion||e.god||e.gone||e.hid||e.nobig?1:BIG,()=>drawEnemy0(e,t));}
+function drawEnemy(e,t){if(e.pop>0){e.pop-=0.03;const o=Math.sin(Math.max(0,e.pop)*Math.PI)*30;ctx.save();ctx.translate(0,-o);try{drawEnemyB(e,t);}finally{ctx.restore();}return;}drawEnemyB(e,t);}
+function drawEnemyB(e,t){bigAt(e.x+e.w/2,e.y+e.h,e.isBoss||e.isGan||e.isDrg||e.isSage||e.isLion||e.god||e.gone||e.hid||e.nobig?1:BIG,()=>drawEnemy0(e,t));}
 function drawEnemy0(e,t){
   if(e.xd){e.xd(e,t);return;}
   if(e.isSage&&e.fm){drawForm(e,t);return;}
@@ -8886,7 +8887,7 @@ function renderHelp(){
   const two=(twoPlayerMode||duelMode)&&!lanOn(),tr=r=>(lanOn()?r.filter(x=>!/^揹包/.test(x[0])).map(x=>/^避火罩/.test(x[0])?['避火罩・技能樹・全螢幕','R・T・Z']:x):r).map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('');
   const T=[['操作',two?`<table><tr><th></th><th>P1（左手區）</th><th>P2（右手區）</th></tr>${tr([['移動・跳・蹲','A D・W・S','← →・↑・↓'],['攻擊','1 或滑鼠左鍵','/ 或 Enter'],['舉盾（按住）','Q 或滑鼠右鍵','右 Shift'],['翻滾（躲開攻擊）','X','O'],['弓箭','2','句號'],['換箭（火・冰・雷）','G','L'],['火球・雪刀・雷擊','3・4・5','逗號・M・N'],['血瓶','E','分號（L 右邊）'],['召喚隊友','C',"'（分號右邊）"],['暫停','Esc','']])}</table>`
     :`<table>${tr([['移動・跳・蹲','A D・W・S（方向鍵也可以）'],['攻擊','1 或滑鼠左鍵，連按有三段'],['舉盾（按住）','Q 或滑鼠右鍵'],['翻滾（躲開攻擊）','X（按住方向就往那邊滾）'],['弓箭','2（箭不會用完）'],['換箭：火・冰・雷','G（第二、三、四章各得一種）'],['魔法：火球・雪刀・雷擊・減速','3・4・5・6（第二章起陸續開放）'],['揹包','空白鍵打開，Tab 換頁'],['快速喝血瓶','E（自動挑最不浪費的）'],['召喚隊友','C（攻擊滿 50 次）'],['避火罩・商人・技能樹・全螢幕','R・F・T・Z']])}</table>`],
-   ['戰鬥',`<ul><li><b>三段連擊：</b>第三下範圍最大、傷害 1.3 倍。</li><li><b>踩魔王：</b>最多踩兩下就會被甩下來。</li><li><b>加農多夫：</b>有三條命，劍沒擋到會一刀斃命，出現「！」就舉盾，或在刀劈下來時翻滾。他會連砍兩刀；困難難度還會跳起來往下劈。變成黑龍後，先用盾擋下全部火球，牠累了降下來，再跳到背上攻擊。牠俯衝時跳起來躲開；背上發亮就快走開，會噴火。</li><li><b>七十二變：</b>打完齊天大聖三條命，他會一直變成不同的動物或昆蟲（共 72 種，每種 3 招）。出現「！」就看地上紅色的框，離開框、跳起來或舉盾。</li><li><b>蓄力攻擊：</b>按住攻擊，眼睛會變紅；腳下的圈變亮就放開，打身邊一整圈，加上落雷，傷害是自己武器攻擊力的 2 倍，還會彈回飛來的攻擊。</li><li><b>頭上出現「！」</b>代表怪獸要出手，趕快舉盾或後退。</li><li><b>完美格擋：</b>被打中前一瞬間才舉盾，不扣血、怪獸暈眩，還能彈回飛行攻擊。</li><li><b>盾力（藍條）</b>用完會破防，放開盾會慢慢恢復。</li><li><b>魔力：</b>攻擊 10 次得 1 點，放技能各用 1 點。</li><li><b>召喚隊友：</b>揮劍和射箭累積 50 次，就能叫隊友來打 10 秒，每次隨機來劍士、弓手或鎚手。</li><li><b>天雷</b>擋不住，按 S 蹲下就能躲過。</li></ul>`],
+   ['戰鬥',`<ul><li><b>三段連擊：</b>第三下範圍最大、傷害 1.3 倍。</li><li><b>上挑：</b>站著按住「下」（S）再按攻擊，把怪挑到空中暈住（魔王不會暈）。</li><li><b>下砍：</b>跳起來按住「下」再按攻擊，直直砸下去，落地震開一圈，傷害 1.3 倍。</li><li><b>連擊：</b>連續打中會累計，每 10 下自動爆發，連擊越高爆發越強（最多 2 倍）；被打到就歸零。</li><li><b>踩魔王：</b>最多踩兩下就會被甩下來。</li><li><b>加農多夫：</b>有三條命，劍沒擋到會一刀斃命，出現「！」就舉盾，或在刀劈下來時翻滾。他會連砍兩刀；困難難度還會跳起來往下劈。變成黑龍後，先用盾擋下全部火球，牠累了降下來，再跳到背上攻擊。牠俯衝時跳起來躲開；背上發亮就快走開，會噴火。</li><li><b>七十二變：</b>打完齊天大聖三條命，他會一直變成不同的動物或昆蟲（共 72 種，每種 3 招）。出現「！」就看地上紅色的框，離開框、跳起來或舉盾。</li><li><b>蓄力攻擊：</b>按住攻擊，眼睛會變紅；腳下的圈變亮就放開，打身邊一整圈，加上落雷，傷害是自己武器攻擊力的 2 倍，還會彈回飛來的攻擊。</li><li><b>頭上出現「！」</b>代表怪獸要出手，趕快舉盾或後退。</li><li><b>完美格擋：</b>被打中前一瞬間才舉盾，不扣血、怪獸暈眩，還能彈回飛行攻擊。</li><li><b>盾力（藍條）</b>用完會破防，放開盾會慢慢恢復。</li><li><b>魔力：</b>攻擊 10 次得 1 點，放技能各用 1 點。</li><li><b>召喚隊友：</b>揮劍和射箭累積 50 次，就能叫隊友來打 10 秒，每次隨機來劍士、弓手或鎚手。</li><li><b>天雷</b>擋不住，按 S 蹲下就能躲過。</li></ul>`],
    two?['雙人',`<ul><li>畫面左下是 P1、右下是 P2 的招式和按鍵，出招時會亮起來。</li><li>兩人血量都是 100，武器固定，攻擊力隨章節提高。</li><li>魔力與技能冷卻兩人共用，要互相配合。</li><li>揹包、武器成長和掉落只在單人遊戲開放。</li></ul>`]
    :['武器與揹包',`<ul><li><b>攻擊力 ＝ 武器底攻 × 成長倍率。</b></li><li>打倒怪獸，<b>手上的武器</b>就會累積經驗：×1.1、×1.2……最高 ×3.0。越後面需要越多。</li><li>怪獸和你的等級越高，掉的武器和補藥越好。品質：普通、精良、稀有、史詩。</li><li>用哪把打倒怪獸，經驗就給哪把。用不到的武器可以<b>分解</b>。</li><li><b>盾牌</b>也會掉更好的：木盾、鐵盾、鋼盾、聖光盾。</li><li><b>料理：</b>打怪撿食材，在揹包煮來吃，能補血又有加成。</li><li><b>存檔：</b>主線打一樣的名字就能接著玩。娛樂模式不存檔，每次都從頭開始。</li></ul>`]];
   T.push(['相剋・新招',`<ul><li><b>屬性相剋：</b>打中弱點傷害 3 倍。火打冰、冰打火、雷打水。怪獸名字前面的圖案就是牠怕的屬性（🔥 火、❄️ 冰、⚡ 雷），用火球、雪刀、雷擊或換箭都可以。</li><li><b>地面震波：</b>跳過去。<b>光束：</b>低的跳、高的蹲。<b>天上掉東西：</b>離開地上的圈圈。</li><li><b>魔王衝撞：</b>跳開或翻滾，牠撞牆會暈。<b>一圈魔彈：</b>翻滾穿過去。</li><li><b>番外篇：</b>燈油會慢慢燒完，打倒墨影就能補充。</li><li><b>神之試煉：</b>八隻魔王同時打，一共三波，場地是平常的兩倍寬，兩邊有藍色屏障。攻擊力固定：簡單 100、中等 70、困難 40。</li><li><b>地平線模式：</b>一直往右走，沒有盡頭。每 500 公尺遇到一隻魔王，打倒才能往前。</li><li><b>魔王大招：</b>每隻魔王有自己的大招，畫面上會寫怎麼躲。有的要跳，有的要找安全的地方。</li><li><b>連線模式：</b>房主點兩下「連線開房」，朋友用瀏覽器打開畫面上的網址，就能單挑或合作，最多 4 個人。</li><li><b>金箍棒：</b>打贏齊天大聖就能得到，攻擊力 30，打怪會慢慢升級。</li><li><b>齊天大聖：</b>棍子打到會一擊必殺，看到「！」就舉盾或翻滾。棍子伸長時跳起來；大鬧天宮時站進金色光圈。</li></ul>`]);
@@ -9084,6 +9085,7 @@ function movePlayer(p,I,spd,dt){
   if(xm)xmPost(p,dt);
   for(const k of['invTimer','stunT','hurtT','blockT','comboT'])if(p[k]>0)p[k]=Math.max(0,p[k]-dt);
   if(p.dive>0)p.dive=Math.max(0,p.dive-dt/14);
+  spTick(p,dt);if(state!=='playing')return;
   tickBow(p,dt);
   tickCharge(p,I,dt);
   // 揮劍
@@ -9095,8 +9097,31 @@ function movePlayer(p,I,spd,dt){
   }else if(p.comboT<=0)p.combo=0;
 }
 // ── 攻擊 ──
+// 新版64：按住「下」再按攻擊——站在地上是「上挑」（把怪挑到空中、暈住），在空中是「下砍」（直直砸下去，落地震開一圈）
+function spBase(p){return Math.max(1,Math.round(atk*(adBoostActive?1.5:1)*(p===link&&buffs.pw>0?1.25:1)));}
+const spSoft=e=>!e.dead&&!e.isBoss&&!e.isGan&&!e.isDrg&&!e.god&&!e.isPractice&&!e.isHiddenNpc;
+function spMove(p){
+  if(p.ai||duelMode||(xm&&xm.G.swing)||p.ride||p.plg||!pInp(p).d)return false;
+  if(p.onGround){if((p.spCd||0)>cbClk)return false;upCut(p);return true;}
+  p.plg=1;p.vy=Math.max(p.vy,14);p.vxs=0;p.atk=null;p.isAttacking=false;p.queue=false;p.dive=1;sndSwing(2);countAttack(p);return true;
+}
+function upCut(p){
+  p.spCd=cbClk+40;const I=pInp(p);if(I.l!==I.r)p.facing=I.l?-1:1;const cx=p.x+p.w/2,L=(dungeonActive?dungeonEnemies:enemies).slice();let n=0;
+  p.crouch=false;p.guarding=false;p.atk={i:1,t:COMBO[1].dur*COMBO[1].s,hit:new Set(L)};p.isAttacking=true;p.vy=-7.5;p.onGround=false;p.jumpCount=Math.max(p.jumpCount||0,1);
+  sndSwing(1);countAttack(p);explosions.push({x:cx+p.facing*26,y:p.y+p.h*0.35,r:4,life:0.75,slash:1,a:-p.facing*1.25,col:"#bfe9ff"});
+  for(const e of L){if(e.dead||e.isHiddenNpc)continue;const ex=e.x+e.w/2;if((ex-cx)*p.facing>-14&&Math.abs(ex-cx)<62+e.w/2&&e.y<p.y+p.h+6&&e.y+e.h>p.y-40){hitEnemy(e,spBase(p),p);if(state!=="playing")return;n++;if(spSoft(e)){e.stun=Math.max(e.stun||0,55);e.pop=1;e.wind=0;}}}
+  if(n){spawnFloatText(cx+p.facing*30,p.y-30,"⬆ 上挑！","#bfe9ff");beep(880,0.05,"triangle",0.09);}
+}
+function spTick(p,dt){
+  if(!p.plg)return;if(!p.onGround){if(p.vy<0){p.plg=0;return;}p.dive=1;p.vy=Math.max(p.vy,14);p.plg+=dt;if(p.plg>150)p.plg=0;return;}
+  p.plg=0;p.spCd=cbClk+24;const cx=p.x+p.w/2,fy=p.y+p.h,L=(dungeonActive?dungeonEnemies:enemies).slice();
+  explosions.push({x:cx,y:fy-6,r:8,life:1});for(let i=0;i<14;i++)particles.push({x:cx+(i%2?1:-1)*(6+Math.random()*10),y:fy-2,vx:(i%2?1:-1)*(2+Math.random()*4),vy:-1-Math.random()*2.5,life:0.8,color:"#d8c8a8",r:2.5+Math.random()*2});
+  shake(6);hitStop=Math.max(hitStop,3);beep(110,0.14,"sawtooth",0.16);spawnFloatText(cx,p.y-26,"⬇ 下砍！","#bfe9ff");
+  for(const e of L){if(e.dead||e.isHiddenNpc)continue;const ex=e.x+e.w/2;if(Math.abs(ex-cx)<84+e.w/2&&e.y+e.h>fy-46&&e.y<fy+10){hitEnemy(e,Math.max(1,Math.round(spBase(p)*1.3)),p);if(state!=="playing")return;if(spSoft(e))e.kbv=(ex>cx?1:-1)*7;}}
+}
 function startAttack(p){
   if(!p||!canAct(p))return;fx(p);if(p.bow)return;
+  if(!p.atk&&spMove(p))return;
   if(p.atk){if(p.atk.t/COMBO[p.atk.i].dur>0.3)p.queue=true;return;}
   if(p.guarding)p.guarding=false;
   const I=pInp(p);if(I.l!==I.r)p.facing=I.l?-1:1;
@@ -9914,7 +9939,7 @@ document.getElementById('flapCv').addEventListener('mousedown',()=>document.disp
 // PS5 手把：遊戲、選單、揹包、小遊戲、打名字都能用
 // ══════════════════════════════════════════════════════════════
 const PB={X:0,O:1,S:2,T:3,L1:4,R1:5,L2:6,R2:7,CR:8,OP:9,L3:10,R3:11,U:12,D:13,L:14,R:15,PS:16,TP:17};
-const PAD_HELP=[['左搖桿','移動，往下推＝蹲下'],['✕','跳（可以跳兩下）'],['□','攻擊，連按三段；按住集氣，放開大攻擊'],['△','弓箭'],['○','翻滾；商人旁邊是說話'],['L1（按住）','舉盾'],['R1','喝血瓶'],['L2','避火罩'],['R2','召喚隊友'],['方向鍵 ↑ → ↓ ←','火球・雪刀・雷擊・減速'],['L3（按下左搖桿）','換箭：火・冰・雷'],['R3（按下右搖桿）','技能樹'],['觸控板（按下）','打開揹包'],['Options','暫停'],['Create','小遊戲'],['PS 鍵','選音樂'],['右搖桿往上推住','看廣告'],['右搖桿往下推住','全螢幕開關'],['右搖桿上下（選單裡）','說明文字太長時可以捲動']];
+const PAD_HELP=[['左搖桿','移動，往下推＝蹲下'],['✕','跳（可以跳兩下）'],['□','攻擊，連按三段；按住集氣，放開大攻擊'],['△','弓箭'],['○','翻滾；商人旁邊是說話'],['L1（按住）','舉盾'],['R1','喝血瓶'],['L2','避火罩'],['R2','召喚隊友'],['方向鍵 ↑ → ↓ ←','火球・雪刀・雷擊・減速'],['L3（按下左搖桿）','換箭：火・冰・雷'],['R3（按下右搖桿）','技能樹'],['觸控板（按下）','打開揹包'],['Options','暫停'],['Create','小遊戲'],['PS 鍵','選音樂'],['右搖桿往上推住','看廣告'],['右搖桿往下推住','全螢幕開關'],['按住下＋□','站著：上挑（把怪挑起來暈住）／空中：下砍（落地震開一圈）'],['右搖桿上下（選單裡）','說明文字太長時可以捲動']];
 let padAsk=false,padShow=false,padCount=0,padPrev=[],padHeld=[{},{}],padDir='',padDirT=0,padEl=null,padPos=null,padAdT=0,padBigT=0,padHp=100,padToastT=0;
 function padOn(p){return padShow&&(p!==link2||padCount>1);}
 function padToast(t){const e=document.getElementById('padToast');e.textContent=t;e.style.display='block';clearTimeout(padToastT);padToastT=setTimeout(()=>e.style.display='none',2600);}
