@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版81</title>
+<title>林克大冒險 新版82</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -15250,7 +15250,7 @@ XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:
     if(x.fX===undefined){x.fX=x.fx-20;x.fY=x.fy-40;}link.x=sx;link.y=sy;link.vy=0;if(!B)addMsg('🧱 這是你自己做的關卡！','#ffe0a0');},
   cam(x,now){cam42(x,now,0);const to=clamp(link.y-150,-112,0);camy=now||!isFinite(camy)?to:camy+(to-camy)*0.12;if(Math.abs(camy)<0.3)camy=0;}, // 主角爬高時鏡頭跟著往上，最上面那一排才看得到
   key(p,a){if((a==='use'||a==='help')&&xm.near&&state==='playing'){mkRead(xm,xm.near);return true;}if(a==='pot'){if(!(xm.ptT>performance.now())){xm.ptT=performance.now()+2500;addMsg('這個模式不能喝血瓶，吃愛心可以補回 1 條命','#ff9ab0');}return true;}return/^(cave|aura|help|tree)$/.test(a);},
-  jump(p){const x=xm;if(!p.onGround&&(p.jumpCount>=1||x.air>7))return true;p.vy=-MKJ;p.onGround=false;p.on=null;p.jumpCount=1;p.guarding=false;beep(350,0.05,'sine',0.08);spawnParticles(p.x+p.w/2,p.y+p.h,'#d9cdb8',5);return true;}, // 新版75：這個模式只能跳一段，而且跳得比較低
+  jump(p){const x=xm;if(!p.onGround&&(p.jumpCount>=1||x.air>7)){x.jb=8;return true;}x.jb=0;p.vy=-MKJ;p.onGround=false;p.on=null;p.jumpCount=1;p.guarding=false;beep(350,0.05,'sine',0.08);spawnParticles(p.x+p.w/2,p.y+p.h,'#d9cdb8',5);return true;}, // 新版75：這個模式只能跳一段，而且跳得比較低
   spd(p){return MKSP;},
   dmg(p,d){return Math.max(1,Math.round(maxHp/3));}, // 新版81：每次被打都剛好少一條命，畫面上的數字和血條對得上
   bk(x){return mk.ret==='ed'?'← 回去修改':'← 回我的關卡';},
@@ -15262,7 +15262,7 @@ XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:
     for(const b of fireballs)if(!b.done&&mkIn(x,b.x+(b.w||0)/2,b.y+(b.h||0)/2)){b.done=true;spawnParticles(b.x,b.y,'#ff9a4a',8);}
     for(const b of bmr)if(!b.back&&!b.end&&mkIn(x,b.x,b.y)){b.back=1;b.hit.clear();b.sp=2;spawnParticles(b.x,b.y,'#e8c890',6);beep(300,0.04,'square',0.06);}
     if(x.hurt>x.h0){x.life-=x.hurt-x.h0;x.h0=x.hurt;if(x.life>0)spawnFloatText(cx,p.y-16,'還能被打 '+x.life+' 次','#ff9ab0');}if(x.life<=0){hp=0;updateHUD();xmFail('被打到 3 次了……回去改一改，或是再試一次！');return;}{const w=Math.round(maxHp*x.life/3);if(hp!==w){hp=w;updateHUD();}} // 新版76：這個模式被打到 3 次就失敗
-    x.air=p.onGround?0:(x.air||0)+dt;
+    x.air=p.onGround?0:(x.air||0)+dt;if(x.jb>0){x.jb-=dt;if(p.onGround&&p.vy>=0&&canAct(p)){x.jb=0;XG.make.jump(p);}} // 新版82：落地前一點點就按跳也算數
     if(p.y<-24){p.y=-24;if(p.vy<0)p.vy=0;} // 不能從畫面最上面翻過去
     for(const o of x.pk){if(o.ping>0)o.ping-=dt;if(!o.got&&!o.hint&&mkB(o.k)==='g'&&Math.abs(o.x-cx)<300&&x.T>150){o.hint=1;o.ping=150;addMsg('💡 提示，提示，那裡有一顆紅寶石！','#ff9aa8');mkSay('提示，提示，那裡有一顆紅寶石');xSeq([988,1318],90);}} // 新版76：靠近紅寶石會提示（還會唸出來）
     for(const o of x.pk)if(!o.got&&Math.abs(cx-o.x)<26&&Math.abs(p.y+22-o.y)<38){const b=mkB(o.k);if(b==='h'&&x.life>=3)continue;o.got=1;spawnParticles(o.x,o.y,b==='g'?'#ff6a7a':b==='h'?'#ff8aa0':b==='k'?MKC[+o.k[1]][1]:'#ffe27a',10);if(b==='g'){x.gG++;xSeq([784,1046],70);spawnFloatText(o.x,o.y-14,`♦ ${x.gG} / ${x.gN}`,'#ff9aa8');}else if(b==='c'){x.cG++;beep(880+(x.cG%6)*90,0.06,'triangle',0.1);}else if(b==='h'){x.life=Math.min(3,x.life+1);xSeq([659,880],70);spawnFloatText(o.x,o.y-14,'生命 +1','#ff9ab0');}else{const i=+o.k[1];x.keys[i]++;xSeq([659,880],70);spawnFloatText(o.x,o.y-14,'拿到'+MKC[i][0]+'色鑰匙！',MKC[i][1]);}}
