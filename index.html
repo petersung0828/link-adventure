@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版80</title>
+<title>林克大冒險 新版81</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -9064,7 +9064,7 @@ function hurtPlayer(p,raw,o={}){
     if(dmg){setHp(p,getHp(p)-dmg);checkDeath(p,o);}
     return'blocked';
   }
-  const dmg=Math.round(Math.max(o.min??1,raw-(duelMode?0:def)-(shieldActive?50:0))*(p===link&&buffs.gd>0?0.6:1));
+  let dmg=Math.round(Math.max(o.min??1,raw-(duelMode?0:def)-(shieldActive?50:0))*(p===link&&buffs.gd>0?0.6:1));if(xm&&xm.G.dmg)dmg=xm.G.dmg(p,dmg,o);
   if(xm)xm.hurt++;p.invTimer=o.inv||60;p.hurtT=16;p.atk=null;p.bow=null;p.isAttacking=false;p.queue=false;p.kb=(side>0?-1:1)*(side?3.4:0);
   sndHit();shake(dmg>25?6:3.5);hitStop=3;if(p.cb>=3)spawnFloatText(cx,p.y-24,'連擊中斷','#b8b8c8');p.cb=0;p.cbU=0;
   spawnParticles(cx,cy,'#ff7a6b',10);spawnFloatText(cx+(Math.random()*16-8),p.y,raw>=9999?'一刀斃命！':dmg?'-'+dmg:'沒受傷！',dmg?'#ff7a7a':'#9fe4ff');
@@ -15249,9 +15249,10 @@ XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:
       else if(MKM[v]){const k=MKM[v],df={...DM[k],D:(DM[k].D||8)-x.lv*2.5||0.001},e=mob42(x,k,X,df);e.xh=(e,d,src,st)=>!st&&src&&typeof src.x==='number'&&src.w&&Math.abs(pc(src)-e.x-e.w/2)<110&&mkWallBetween(x,pc(src),e.x+e.w/2,e.y,e.y+e.h)?0:d;if(v!=='e3'){const R=mkRest(C,c,r);e.gy=R.gy;e.y=e.gy-e.h;e.x0=R.x0;e.x1=Math.max(R.x0,R.x1-e.w);e.x=clamp(e.x,e.x0,e.x1);}else{e.fl=Math.max(70,(r+1)*40-e.h);e.y=e.gy-e.h-e.fl;let a=c,b=c;while(a>0&&!mkWall(C,a-1,r))a--;while(b<MKW-1&&!mkWall(C,b+1,r))b++;e.x0=a*40;e.x1=Math.max(e.x0,(b+1)*40-e.w);}}}
     if(x.fX===undefined){x.fX=x.fx-20;x.fY=x.fy-40;}link.x=sx;link.y=sy;link.vy=0;if(!B)addMsg('🧱 這是你自己做的關卡！','#ffe0a0');},
   cam(x,now){cam42(x,now,0);const to=clamp(link.y-150,-112,0);camy=now||!isFinite(camy)?to:camy+(to-camy)*0.12;if(Math.abs(camy)<0.3)camy=0;}, // 主角爬高時鏡頭跟著往上，最上面那一排才看得到
-  key(p,a){if((a==='use'||a==='help')&&xm.near&&state==='playing'){mkRead(xm,xm.near);return true;}return/^(cave|aura|help|tree|pot)$/.test(a);},
+  key(p,a){if((a==='use'||a==='help')&&xm.near&&state==='playing'){mkRead(xm,xm.near);return true;}if(a==='pot'){if(!(xm.ptT>performance.now())){xm.ptT=performance.now()+2500;addMsg('這個模式不能喝血瓶，吃愛心可以補回 1 條命','#ff9ab0');}return true;}return/^(cave|aura|help|tree)$/.test(a);},
   jump(p){const x=xm;if(!p.onGround&&(p.jumpCount>=1||x.air>7))return true;p.vy=-MKJ;p.onGround=false;p.on=null;p.jumpCount=1;p.guarding=false;beep(350,0.05,'sine',0.08);spawnParticles(p.x+p.w/2,p.y+p.h,'#d9cdb8',5);return true;}, // 新版75：這個模式只能跳一段，而且跳得比較低
   spd(p){return MKSP;},
+  dmg(p,d){return Math.max(1,Math.round(maxHp/3));}, // 新版81：每次被打都剛好少一條命，畫面上的數字和血條對得上
   bk(x){return mk.ret==='ed'?'← 回去修改':'← 回我的關卡';},
   dead(p,o){hp=1;return true;}, // 新版77：這個模式只算被打幾次，再大的傷害也只扣一條命，不走主線的死亡畫面
 
