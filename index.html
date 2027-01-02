@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版84</title>
+<title>林克大冒險 新版85</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -1429,7 +1429,7 @@ function heroPad(x,y,a,pal){gAt(x,y,clamp(a*0.3,-0.5,0.5),()=>{for(const[o,r]of[
 function drawHero(p,t){bigAt(p.x+p.w/2,p.y+p.h,BIG,()=>drawHero0(p,t));if(p.cb>=3)cbDraw(p);}
 function drawHero0(p,t){
   if(p.down>0){const k=clamp((p.dnT-4)/20,0,1),a=p.dnD*1.5*k*k,cx=p.x+p.w/2,fy=p.y+p.h;ctx.save();if(duelMode)ctx.globalAlpha=0.55;ctx.translate(cx+p.dnD*k*8,fy-k*13);ctx.rotate(a);ctx.translate(-cx,-fy);p.noName=1;drawHeroRaw(p,t);p.noName=0;ctx.restore();
-    label(pNameI(pIdx(p)),cx,fy-34,P_TAG[pIdx(p)],10);if(!duelMode){const q=1-p.down/600;ctx.fillStyle='rgba(8,11,24,.8)';RR(cx-22,fy-30,44,6,3);ctx.fill();ctx.fillStyle='#8ff0c8';RR(cx-21,fy-29,Math.max(2,42*q),4,2);ctx.fill();}return;}
+    label(pNameI(pIdx(p)),cx,fy-34,P_TAG[pIdx(p)],10);if(!duelMode){const q=1-p.down/(p.dnM||600);if(p.dnM>600)label(Math.ceil(p.down/60)+' 秒後復活',cx,fy-46,'#8ff0c8',10);ctx.fillStyle='rgba(8,11,24,.8)';RR(cx-22,fy-30,44,6,3);ctx.fill();ctx.fillStyle='#8ff0c8';RR(cx-21,fy-29,Math.max(2,42*q),4,2);ctx.fill();}return;}
   drawRainbow(p);SHF=xFl(p);
   const FY=xFl(p),hgt=clamp((FY-p.y-p.h)/160,0,1);ctx.fillStyle=`rgba(0,0,0,${0.32*(1-hgt*0.7)})`;ell(p.x+p.w/2,p.y+p.h+(FY-p.y-p.h)/BIGK+2,17*(1-hgt*0.4),3.6);ctx.fill();
   if(dying&&dying.p===p){const k=clamp((dying.t-8)/28,0,1),a=dying.dir*1.5*k*k,cx=p.x+p.w/2,fy=p.y+p.h;ctx.save();ctx.translate(cx+dying.dir*k*8,fy-k*13);ctx.rotate(a);ctx.translate(-cx,-fy);drawHeroRaw(p,t);ctx.restore();return;}
@@ -9017,12 +9017,12 @@ function addMore(H){more=[];if(!lanOn())return;for(const g of LAN.G)if(g.pi>1)mo
 function potOf(p){if(p===link){usePotion();return;}if(p===link2){usePotion2();return;}
   if(p.pot>0&&p.hpx<p.mxx){p.pot--;setHp(p,p.hpx+30);sndHeal();addMsg('🩺 '+pTag(p)+'回復 30 血量！','#c084fc');}else addMsg(pTag(p)+(p.pot?'血量已滿！':'沒有血瓶了！'),'#f87171');}
 function goDown(p){ // 三人以上：倒下先躺著，隊友還在就會站起來
-  p.down=duelMode?1e9:600;p.dnT=0;p.dnD=p.kb?Math.sign(p.kb):-p.facing;p.atk=p.bow=null;p.chg=0;p.ride=null;p.guarding=false;p.roll=0;const I=pInp(p);for(const k in I)I[k]=false;
-  spawnParticles(p.x+16,p.y+22,'#ff4a3a',26);noise(0.5,900,70,0.35);shake(6);addMsg(`💀 ${pTag(p)}倒下了！${duelMode?'':'隊友靠近可以更快扶起來'}`,'#ff9a9a');
+  p.down=p.dnM=duelMode?1e9:crew().filter(q=>!q.gone).length>2?600:3600;p.dnT=0;p.dnD=p.kb?Math.sign(p.kb):-p.facing;p.atk=p.bow=null;p.chg=0;p.ride=null;p.guarding=false;p.roll=0;const I=pInp(p);for(const k in I)I[k]=false;
+  spawnParticles(p.x+16,p.y+22,'#ff4a3a',26);noise(0.5,900,70,0.35);shake(6);addMsg(`💀 ${pTag(p)}倒下了！${duelMode?'':p.dnM>600?'一分鐘後會復活，隊友先撐住！':'隊友靠近可以更快扶起來'}`,'#ff9a9a');
 }
 function tickDown(dt){for(const p of crew())if(p.down>0&&!p.gone){p.dnT+=dt;p.hurtT=0;p.invTimer=0;p.x=clamp(p.x+(p.kb||0)*dt,0,W-p.w);p.kb=(p.kb||0)*Math.pow(0.9,dt);const GY=xm?xFl(p)-44:GROUND;if(p.y<GY){p.vy+=0.6*dt;p.y=Math.min(GY,p.y+p.vy*dt);}else{p.y=GY;p.vy=0;p.onGround=true;}
-  if(duelMode)continue;p.down-=dt*(players().some(q=>Math.abs(q.x-p.x)<56)?3:1);
-  if(p.down<=0){p.down=0;p.jumpCount=0;setHp(p,Math.round(getMax(p)*0.5));p.invTimer=150;p.stamina=100;spawnParticles(p.x+16,p.y+20,'#8ff0c8',30);[523,659,880].forEach((f,i)=>setTimeout(()=>beep(f,0.1,'triangle',0.14),i*70));addMsg('💚 '+pTag(p)+'站起來了！','#8ff0c8');}}}
+  if(duelMode)continue;p.down-=dt*(p.dnM<=600&&players().some(q=>Math.abs(q.x-p.x)<56)?3:1);
+  if(p.down<=0){p.down=0;p.jumpCount=0;setHp(p,Math.round(getMax(p)*0.5));p.invTimer=150;p.stamina=100;spawnParticles(p.x+16,p.y+20,'#8ff0c8',30);[523,659,880].forEach((f,i)=>setTimeout(()=>beep(f,0.1,'triangle',0.14),i*70));addMsg('💚 '+pTag(p)+(p.dnM>600?'復活了！':'站起來了！'),'#8ff0c8');}}}
 function crewOut(i){ // 有人離開，其他人繼續玩
   const p=crew().find(p=>pIdx(p)===i);if(!p||!i)return;p.gone=1;setHp(p,0);const I=pInp(p);for(const k in I)I[k]=false;
   if(duelMode)LAN.brk=1;
@@ -9032,7 +9032,7 @@ function crewOut(i){ // 有人離開，其他人繼續玩
 function getHp(p){return p===link2?hp2:p.xi?p.hpx:hp;}
 function getMax(p){return p===link2?maxHp2:p.xi?p.mxx:maxHp;}
 function setHp(p,v){v=Math.round(clamp(v,0,getMax(p)));if(p===link2){hp2=v;updateHUD2();}else if(p.xi)p.hpx=v;else{hp=v;updateHUD();}}
-function players(){if(!lanOn()&&!(xm&&xm.G.party))return link2&&(twoPlayerMode||duelMode)?[link,link2]:[link];const L=crew().filter(p=>!(p.down>0)&&!p.gone);return L.length||state!=='playing'?L.length?L:[link]:L;}
+function players(){const L=crew().filter(p=>!(p.down>0)&&!p.gone);return L.length||state!=='playing'?L.length?L:[link]:L;}
 
 // 所有傷害都走這裡：盾牌、無敵、妖精指、死亡
 const EASE_DMG=0.85,EASE_HP=0.9,eh=n=>Math.max(1,Math.round(n*EASE_HP)); // 怪獸傷害 −15%、血量 −10%
@@ -9082,7 +9082,7 @@ function checkDeath(p,o){
     spawnParticles(p.x+16,p.y+20,'#f0abfc',34);[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,0.1,'sine',0.2),i*80));
     addMsg('🧚 妖精指發動！HP 全回復！','#f0abfc');return;
   }
-  if(crew().filter(q=>!q.gone).length>2&&rivals(p).length){goDown(p);return;}
+  if(crew().filter(q=>!q.gone).length>1&&rivals(p).length){goDown(p);return;}
   startDying(p,gameover);
 }
 function gainCharge(n){
@@ -9447,7 +9447,7 @@ function update(dt){
   if(state!=='playing')return;
   if(link2&&(twoPlayerMode||duelMode)&&!(link2.down>0)&&!link2.gone){movePlayer(link2,inp2,agi*(lionSlow()?0.42:1),dt);if(state!=='playing')return;}
   for(const p of more)if(!(p.down>0)&&!p.gone){movePlayer(p,p.inp,agi*(lionSlow()?0.42:1),dt);if(state!=='playing')return;}
-  if(lanOn())tickDown(dt);
+  if(lanOn()||link2&&(twoPlayerMode||duelMode))tickDown(dt);
   if(xm){xmTick(dt);if(state!=='playing')return;}
   tickHelpers(dt);tickPet(dt);if(!xm)tickMat(dt);if(state!=='playing')return;
   tickArrows(dt);if(state!=='playing')return;
