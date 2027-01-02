@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版66</title>
+<title>林克大冒險 新版67</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -5651,7 +5651,7 @@ function windCast(p){
   if(p.ai||duelMode)return false;
   if((p.windCd||0)>cbClk){addMsg("🌪️ 風還在冷卻（"+Math.ceil((p.windCd-cbClk)/60)+" 秒）","#bfe9ff");return true;}
   if(magicPoints<=0){addMsg("💫 魔力不足！攻擊10次或完美格擋可累積","#a78bfa");return true;}
-  magicPoints--;p.windCd=cbClk+360;const I=pInp(p);if(I.l!==I.r)p.facing=I.l?-1:1;
+  magicPoints--;p.windCd=cbClk+(shW(1)?240:360);const I=pInp(p);if(I.l!==I.r)p.facing=I.l?-1:1;
   gusts.push({x:p.x+p.w/2+p.facing*10,y:p.y+p.h/2,d:p.facing,t:0,src:p,hit:new Set(),run:runId,n:0});
   noise(0.35,300,1400,0.25);addMsg("🌪️ 風！","#bfe9ff");updateHUD();return true;
 }
@@ -9288,12 +9288,13 @@ function swingHit(p,c){
   });
 }
 // 新版63：連擊。連續打中怪物會累計，每 10 下放一次「連擊爆發」；被打到或停手 2.6 秒就歸零
-let cbBusy=0,cbClk=0; // cbClk：遊戲內的時間（格），電腦慢的時候連擊不會比較容易斷
-function cbAdd(p,e,dmg){if(cbBusy||!p||p.ai||state!=="playing"||!players().includes(p))return;const nw=cbClk;if(!(p.cbU>nw))p.cb=0;p.cb=(p.cb||0)+1;p.cbU=nw+156;p.cbP=nw;if(p.cb>=3)beep(Math.min(1500,520+p.cb*22),0.03,"triangle",0.05);if(p.cb%10===0)cbBurst(p,e,dmg);}
+let cbBusy=0,cbClk=0;const cbWin=()=>156+(shW(0)?30:0)+(shW(2)?30:0); // 連擊可以撐多久（格）；打贏影子會變長
+ // cbClk：遊戲內的時間（格），電腦慢的時候連擊不會比較容易斷
+function cbAdd(p,e,dmg){if(cbBusy||!p||p.ai||state!=="playing"||!players().includes(p))return;const nw=cbClk;if(!(p.cbU>nw))p.cb=0;p.cb=(p.cb||0)+1;p.cbU=nw+cbWin();p.cbP=nw;if(p.cb>=3)beep(Math.min(1500,520+p.cb*22),0.03,"triangle",0.05);if(p.cb%10===0)cbBurst(p,e,dmg);}
 function cbBurst(p,e,dmg){const cx=e.x+e.w/2,cy=e.y+e.h/2,L=(dungeonActive?dungeonEnemies:enemies).slice(),T=Math.min(5,p.cb/10|0),M=1+(T-1)*0.25,R=130+T*24;dmg=Math.max(1,Math.round(dmg*M)); // 連擊越高越強：10 下 ×1、20 下 ×1.25 … 50 下以上 ×2（上限）
   for(let i=0;i<T;i++)explosions.push({x:cx+(i?(Math.random()-0.5)*R:0),y:cy+(i?(Math.random()-0.5)*50:0),r:10-i*14,life:1+i*0.12});spawnParticles(cx,cy,"#ffd166",18+T*8);spawnParticles(cx,cy,T>=3?"#ff5a4a":"#ff8a3c",10+T*5);spawnFloatText(cx,e.y-40,"🔥 "+p.cb+" 連擊爆發"+(M>1?" ×"+M:"")+"！",T>=3?"#ff7a5a":"#ffb35c");shake(5+T);hitStop=Math.max(hitStop,5+T);[660,880,1175].forEach((q,i)=>setTimeout(()=>beep(q,0.07,"square",0.09),i*45));
   cbBusy++;try{for(const o of L){if(state!=="playing")break;if(o.dead||o.isHiddenNpc)continue;if(Math.abs(o.x+o.w/2-cx)<R&&Math.abs(o.y+o.h/2-cy)<110)hitEnemy(o,dmg,p);}}finally{cbBusy--;}}
-function cbDraw(p){const nw=cbClk;if(!(p.cb>=3)||!(p.cbU>nw))return;const k=clamp((nw-p.cbP)/10,0,1),sc=1.5-0.5*k,left=(p.cbU-nw)/156,x=p.x+p.w/2,y=p.y+p.h-(p.h+30)*BIG,col=p.cb>=30?"#ff6a5a":p.cb>=10?"#ffb347":"#ffe9a8",n=10-p.cb%10;
+function cbDraw(p){const nw=cbClk;if(!(p.cb>=3)||!(p.cbU>nw))return;const k=clamp((nw-p.cbP)/10,0,1),sc=1.5-0.5*k,left=(p.cbU-nw)/cbWin(),x=p.x+p.w/2,y=p.y+p.h-(p.h+30)*BIG,col=p.cb>=30?"#ff6a5a":p.cb>=10?"#ffb347":"#ffe9a8",n=10-p.cb%10;
   ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.textAlign="center";ctx.textBaseline="alphabetic";ctx.lineJoin="round";ctx.font="italic 900 15px 'Noto Sans TC',sans-serif";const a=String(p.cb),w=ctx.measureText(a).width;ctx.lineWidth=3.5;ctx.strokeStyle="#1a1020";ctx.strokeText(a,-9,0);ctx.fillStyle=col;ctx.fillText(a,-9,0);ctx.font="800 8.5px 'Noto Sans TC',sans-serif";ctx.lineWidth=2.6;ctx.strokeText("連擊",w/2+3,0);ctx.fillStyle="#fff";ctx.fillText("連擊",w/2+3,0);ctx.restore();
   ctx.fillStyle="rgba(10,10,24,.7)";ctx.fillRect(x-15,y+3,30,3);ctx.fillStyle=col;ctx.fillRect(x-14,y+3.6,28*left,1.8);
   if(n<=3){ctx.font="800 7px 'Noto Sans TC',sans-serif";ctx.textAlign="center";ctx.lineWidth=2.2;ctx.strokeStyle="#1a1020";ctx.strokeText("再 "+n+" 下爆發",x,y+13);ctx.fillStyle="#ffd98a";ctx.fillText("再 "+n+" 下爆發",x,y+13);}}
@@ -15000,6 +15001,42 @@ XG.hide={n:'怪物躲貓貓',i:'🙈',c:'#8ae0a8',song:'shop',fun:1,nobar:1,sub:
   hud(x,t){const s=Math.ceil(Math.max(0,x.m==='hide'?x.mt:x.T9)/60);xPanel(x.mp?[[x.m==='hide'?`躲起來！${s} 秒`:`找人！${s} 秒`,'#ffd84a'],[`第 ${x.rd+1} / ${x.nr} 回合`,'#ffe9bd'],...x.nm.map((n,i)=>[`${n}　${x.sc[i]} 分`,crew()[i]===x.sk?'#ff9a7a':'#cfe2ff'])]:x.rd===0?[[`還有 ${x.lft} 隻怪物`,'#ffd84a'],[`剩 ${s} 秒`,'#ffe9bd'],[`打錯 ${x.ms} 次`,'#ffb0a0']]:[[x.m==='hide'?`守衛 ${s} 秒後來`:`再躲 ${s} 秒`,'#ffd84a'],['機會 '+'♥'.repeat(Math.max(0,x.lf??3)),'#ff9ab0'],[`糖果 ${x.cd5}`,'#ff9ad8']],XG.hide.c);},
   top(x){const S=[{k:1,n:'打打看'},{k:'A',n:'往左'},{k:'D',n:'往右'},{k:'W',n:'跳'}],D=[{k:2,n:'換樣子',c:'#8ae0a8'},{k:'A',n:'往左'},{k:'D',n:'往右'},{k:'W',n:'跳'}];if(!x.mp)funBar(x.rd===0?S:D);else label('躲的人：2 換樣子，站好不要動　　找的人：1 打打看',VW/2,H-14,'#ffe9bd',13);}
 };FUN.push('hide');
+// ══════════════ 玩法十五（新版67）：影子對決——跟你長得一樣、會用你的招的影子 ══════════════
+HERO_PAL.sh={coat:'#2a2248',coat2:'#14102a',scarf:'#9a6aff',metal:'#5a5488',trail:'#c8a8ff',hair:'#0c0a18'};
+const shW=i=>{try{const s=V().st.shadow;return !!(s&&s[i]);}catch(_){return false;}}; // 打贏過第 i 關了嗎（獎品用）
+const SHN=['鏡中的影子','月下的影子','最深的影子'];
+function shDraw(e,t,x){const f=e.sp||(e.sp={x:-16,y:-46,w:32,h:44,facing:1,onGround:true,vy:0,vxs:0,anim:0,ai:{pal:HERO_PAL.sh,w:'long'},noName:1,crouchK:0,guardK:0,stamina:100,invTimer:0,hurtT:0,sprK:{}});
+  const T=e.m==='tell',A=e.m==='act',M=e.o.MV[e.mv]||{};f.onGround=!(e.up>2);f.vy=e.up>2?(e.u<22?-6:6):0;f.vxs=A&&M.mvx?4:e.m==='idle'&&e.wk?2.4:0;f.anim+=f.vxs*0.07;f.crouchK+=((T?0.7:0)-f.crouchK)*0.2;f.hurtT=e.hitT>0?9:0;
+  if(A&&M.cut){const q=M.cut(e);f.atk=q?{i:q[0],t:COMBO[q[0]].dur*clamp(q[1],0,0.99),hit:new Set()}:null;}else f.atk=null;
+  ctx.scale(BIG,BIG);glow(0,-24,34,'#7a4aff',0.22+0.1*Math.sin(t*5));
+  spriteAt(f.sprK,0,f.x+16,f.y+22,115,112,80,()=>{drawHeroRaw(f,t);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(14,8,34,.84)';ctx.fillRect(0,0,4000,4000);ctx.restore();});
+  const ey=-33+f.crouchK*9;glow(5,ey,7,'#d8b8ff',0.95);glow(5,ey,2.6,'#ffffff',0.9);if(e.fu)glow(0,-22,46,'#ff4a8a',0.2);}
+const SHM={
+  tri:L=>({n:'影子三連斬',s:'後退、翻滾或舉盾，一共三刀！',t:36,l:70,mvx:1,cut:e=>{const k=e.u<22?0:e.u<44?1:2,u=(e.u-k*22)/22;return[k,u];},pre(x,e){const c=e.x+e.w/2,d=e.look;zone(d>0?c:c-190,190,40);},
+    run(x,e,p,D,dt){e.look=e.dr;e.x+=e.dr*2.6*dt;const k=Math.floor(e.u/22);if(k!==e.k3&&k<3){e.k3=k;e.hs=0;sndSwing(k);explosions.push({x:e.x+e.w/2+e.dr*26,y:e.y+e.h*0.45,r:4,life:0.6,slash:1,a:e.dr*(k===1?-0.7:0.6),col:'#b48cff'});}const u=e.u-k*22;if(k<3&&u>7&&u<15)near42(x,e,52,46,D+(k===2?3:0),this.n);}}),
+  rang:L=>({n:'影子迴力鏢',s:'會飛回來，要跳兩次！',t:34,l:150,go(x,e,p,D){const c=e.x+e.w/2;HK.add(x,{k:'sh',c:'#b48cff',x:c+e.dr*18,y:FLOOR-30,vx:e.dr*6.2,vy:0,dmg:D-2,e,nm:this.n});HK.add(x,{k:'sh',c:'#b48cff',x:clamp(c+e.dr*440,(x.x0||0)-40,(x.x1||x.w)+40),y:FLOOR-30,vx:-e.dr*6.2,vy:0,dl:74,dmg:D-2,e,nm:this.n});noise(0.1,900,2400,0.2);}}),
+  gust:L=>({n:'影子之風',s:'會把你吹退，跳過去！',t:40,l:60,go(x,e,p,D){noise(0.35,300,1400,0.25);HK.add(x,{k:'wv',c:'#d8c8ff',x:e.x+e.w/2+e.dr*20,d:e.dr,v:6,l:100,dmg:D-3,e,nm:this.n});for(const q of players())if((pc(q)-e.x-e.w/2)*e.dr>0&&Math.abs(pc(q)-e.x-e.w/2)<170&&q.onGround&&!q.guarding)q.kb=(q.kb||0)+e.dr*7;}}),
+};
+XG.shadow={n:'影子對決',i:'🌑',c:'#b8a0ff',song:'boss',fun:1,one:1,nobar:1,sub:['鏡子大廳','月光屋頂','沒有光的地方'],tag:'跟你一模一樣的影子！',lose:'被自己的影子打敗了……',
+  how:['影子跟你長得一樣，<b>你會的招牠都會</b>','頭上出現<b>「！」</b>和紅框就是要出招了，字會教你怎麼躲','<b>按住下＋攻擊</b>：站著是上挑、空中是下砍','<b>按住下＋弓箭</b>：迴力鏢　<b>按住下＋3</b>：風魔法'],
+  goal:'打倒你的影子！',st2t:'血量還有一半以上',st2:()=>hp>=maxHp*0.5,st3t:'受傷不超過 5 次',st3:x=>x.hurt<=5,
+  tips:['影子出招前一定會先亮「！」，先看字再動。','三連斬的第三刀最痛，翻滾到牠背後就打不到你。','迴力鏢會飛回來，第一次跳完不要馬上放鬆。','牠剛出完招會停一下，那時候打最安全。','連續打中牠 10 下會有連擊爆發，別被打到就不會斷。','每一關第一次打贏，都會得到影子的力量：連擊撐更久、風魔法更快能再用。'],
+  art(){ctx.fillStyle=gG(0,0,0,132,'#0e0a26','#3a2470','#8a5ad8');ctx.fillRect(0,0,240,132);glow(120,52,90,'#c8a8ff',0.55);ell(120,40,26,26);ctx.fillStyle='#f4ecff';ctx.fill();gP('M0 132 L0 112 L240 112 L240 132 Z','#1a1236',2);ptHero(74,114,1,1);ctx.save();ctx.translate(168,114);ctx.scale(-1,1);ptHero(0,0,'sh',1);ctx.restore();glow(163,81,7,'#e8d0ff',1);label('！',168,50,'#ffe14a',22);},
+  init(x){const L=x.lv;x.w=960;x.S.push({x:-60,y:FLOOR,w:1100,h:90,solid:1,t:'gr'});env.t=[0.8,0.96,0.98][L];env.rain=0;env.cloud=[0.3,0.1,0.6][L];link.x=220;addMsg('🌑 影子要出現了……','#d8c8ff');},
+  cam(x,now){cam42(x,now,1);},
+  key(p,a){return/^(cave|aura|help|tree)$/.test(a);},
+  tick(x,dt){HK.tick(x,dt);if(state!=='playing')return;
+    if(!x.bs&&x.T>70){const L=x.lv,b=bigBoss(x,{X:660,w:32,h:44,hits:24+L*10,n:SHN[L],s:'牠會用你的招！看到「！」就照字躲',c:'#b48cff',sp:1.5+L*0.3,near:70,rest:62-L*9,a2:'影子變得更黑了！',b2:'動作變快，出招更密',
+      MV:[SHM.tri(L),MV42.slam('影子下砍','離開紅框，再跳過震波！',126),SHM.rang(L),MV42.charge('影子衝刺','跳過去或翻滾！',9.5),MV42.sweep('影子連擊爆發','快離開圈圈！',140),...(L>0?[SHM.gust(L)]:[])],draw:shDraw});b.y=FLOOR-44;}
+    if(x.boss&&!x.boss.dead){const e=x.boss;e.wk=e.m==='idle'&&Math.abs(pc(xClose(e))-e.x-e.w/2)>70;}
+    if(bossGone(x)){x.won=(x.won||0)+dt;x.hk=[];if(x.won>90){const L=x.lv,first=!shW(L);xmWin({iron:6+L*4,stone:6,gem:1+L});if(first&&state==='xmres'){const c=document.querySelector('#xmOv .xm-card.win .xm-cond');if(c)c.insertAdjacentHTML('beforebegin','<p class="rd-tr">🌑 得到影子的力量：'+['連擊可以多撐 0.5 秒','風魔法冷卻從 6 秒變 4 秒','連擊可以再多撐 0.5 秒（總共 +1 秒）'][L]+'</p>');}}}
+  },
+  bg(x,t){xScene(t,[12,19,17][x.lv]);},
+  back(x,t){const L=x.lv;xPl('shg'+L,Math.max(-60,(Math.floor(cam/300)-1)*300),FLOOR,1500,54,(w,h)=>{const C=[['#6a5aa8','#3a2c6a','#181030'],['#4a5a98','#28346a','#101830'],['#3a2a5a','#1c1234','#08040e']][L];ctx.fillStyle=gG(0,0,0,h,C[1],C[2]);ctx.fillRect(0,0,w,h);ctx.fillStyle=C[0];ctx.fillRect(0,0,w,5);for(let i=0;i<w;i+=75){ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(i,5,2,h);}});},
+  front(x,t){HK.draw(x,t);if(x.lv===2){ctx.fillStyle='rgba(6,2,16,.32)';ctx.fillRect(cam-20,-80,VW+40,H+160);}},
+  hud(x,t){bigBar(x,'#c8a8ff','#4a2a8a');xPanel([[x.bs?SHN[x.lv]:'影子要出現了……','#e8dcff'],['受傷 '+x.hurt+' 次','#ffd0c0'],['看到「！」先看字再躲','#8affb0']],XG.shadow.c);},
+  top(x){funBar([{k:1,n:'攻擊'},{k:2,n:'弓箭'},{k:3,n:'火球'},{k:'X',n:'翻滾',cd:link.rollCd||0,mx:50},{k:'Q',n:'舉盾'},{k:'E',n:'血瓶'}]);},
+};FUN.push('shadow');
 
 
 pwStart();
