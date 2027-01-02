@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>林克大冒險 新版79</title>
+<title>林克大冒險 新版80</title>
 <style>
 button,input,select,textarea{font-family:LinkIcon,"Noto Sans TC","Microsoft JhengHei",sans-serif}
 button{font-weight:700}
@@ -12884,7 +12884,7 @@ function xmWin(gift={}){ // 過關
 }
 function xmFail(why){
   if(!xm||state==='xmres')return;const x=xm,G=x.G;state='xmres';stopBGM();sndDie();clearInput();saveStoryProgress();if(bagMode())saveBag();
-  xmShow(`<div class="xm-card lose" style="--c:#ff7a6a"><h2>💀 任務失敗</h2><h3>${x.ttl}</h3><p>${why||G.lose||'倒下了……再試一次吧！'}</p><p class="xm-tip">💡 ${G.tips[Math.random()*G.tips.length|0]}</p><div class="xm-b"><button onclick="xmQuit('${G.fun?x.k:G.hb||'hub'}')">← 選單</button><button class="go" onclick="xmStart('${x.k}',${x.lv})">再試一次</button></div></div>`);
+  xmShow(`<div class="xm-card lose" style="--c:#ff7a6a"><h2>💀 任務失敗</h2><h3>${x.ttl}</h3><p>${why||G.lose||'倒下了……再試一次吧！'}</p><p class="xm-tip">💡 ${G.tips[Math.random()*G.tips.length|0]}</p><div class="xm-b"><button onclick="xmQuit('${G.fun?x.k:G.hb||'hub'}')">${G.bk?G.bk(x):'← 選單'}</button><button class="go" onclick="xmStart('${x.k}',${x.lv})">再試一次</button></div></div>`);
 }
 function xmShow(h,c=''){const o=xEl('xmOv');o.className=c;o.innerHTML=h;o.style.display='flex';o.scrollTop=0;}
 function xmHide(){xEl('xmOv').style.display='none';}
@@ -15225,7 +15225,7 @@ addEventListener('resize',()=>{if(mkOn())mkUi();});
 
 // ── 試玩 ──
 function mkWin(x){if(x.end)return;x.end=1;for(const c of['#ff5a4e','#ffd23e','#4ea2ff','#4fd26a','#ff9ad8','#ffffff'])spawnParticles(x.fx+16,x.fy-60,c,9);state='xmres';stopBGM();clearInput();xSeq([523,659,784,1046,1318],110);const s2=hp>=maxHp*0.5,s3=x.gG>=x.gN,bits=[1,s2,s3],mm=Math.floor(x.T/3600),ss=Math.floor(x.T/60)%60;let rec=0;try{const L=mkLoad(),D=L[x.lv],st=1+(s2?1:0)+(s3?1:0),t=Math.round(x.T);if(D&&(!D.best||st>D.best.st||st===D.best.st&&t<D.best.t)){rec=D.best?1:2;D.best={st,t};mk.L=L;mkSave();}}catch(_){}
-  xmShow(`<div class="xm-card win" style="--c:#ffc86a"><h2>🎉 過關！</h2><h3>${x.ttl}</h3><div class="xm-stars">${bits.map((b,i)=>`<i style="animation-delay:${0.25+i*0.28}s">${matPic(b?'star':'star0',58)}</i>`).join('')}</div><ul class="xm-cond"><li class="ok">走到終點</li><li class="${s2?'ok':''}">被打到不超過 1 次</li><li class="${s3?'ok':''}">${x.gN?`拿到全部紅寶石（${x.gG} / ${x.gN}）`:'這一關沒有放紅寶石'}</li></ul><p class="xm-t">花了 ${mm} 分 ${ss} 秒${x.cN?`　金幣 ${x.cG} / ${x.cN}`:''}　受傷 ${x.hurt} 次${rec===1?'　<b style="color:#ffe14a">🏆 新紀錄！</b>':rec===2?'　💾 紀錄已存檔':''}</p><div class="xm-b"><button onclick="xmQuit('make')">${mk.ret==='ed'?'🧱 回去修改':'📋 回我的關卡'}</button><button class="go" onclick="xmStart('make',${x.lv})">再玩一次</button></div></div>`);}
+  xmShow(`<div class="xm-card win" style="--c:#ffc86a"><h2>🎉 過關！</h2><h3>${x.ttl}</h3><div class="xm-stars">${bits.map((b,i)=>`<i style="animation-delay:${0.25+i*0.28}s">${matPic(b?'star':'star0',58)}</i>`).join('')}</div><ul class="xm-cond"><li class="ok">走到終點</li><li class="${s2?'ok':''}">還剩 2 條命以上</li><li class="${s3?'ok':''}">${x.gN?`拿到全部紅寶石（${x.gG} / ${x.gN}）`:'這一關沒有放紅寶石'}</li></ul><p class="xm-t">花了 ${mm} 分 ${ss} 秒${x.cN?`　金幣 ${x.cG} / ${x.cN}`:''}　受傷 ${x.hurt} 次${rec===1?'　<b style="color:#ffe14a">🏆 新紀錄！</b>':rec===2?'　💾 紀錄已存檔':''}</p><div class="xm-b"><button onclick="xmQuit('make')">${mk.ret==='ed'?'🧱 回去修改':'📋 回我的關卡'}</button><button class="go" onclick="xmStart('make',${x.lv})">再玩一次</button></div></div>`);}
 XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:1,hb:'make',sub:Array.from({length:12},(_,i)=>'第 '+(i+1)+' 關'),goal:'走到 🚩 終點旗子！被打到 3 次就失敗',lose:'倒下了……回去改一改，或是再試一次！',tips:['這個模式被打到 3 次就失敗，吃愛心可以補回 1 次。','看到告示牌可以走過去按 F（手把 R2）看提示。','這個模式只能跳一段，跳不上去的地方找找彈簧或墊腳的磚塊。','有些磚塊是機關，碰到會動、會掉、會消失。','彈簧可以彈到很高的地方。','門要用同顏色的鑰匙才會開。','踩在怪物頭上也可以打倒牠。','火砲的火球可以一刀砍掉。','太難的話，回去把尖刺拿掉幾個。'],
   init(x){const D=mkLoad()[x.lv]||mkNew(),C=D.c,at=(c,r)=>C[c+','+r]||'',K=Object.keys(C).map(k=>{const[c,r]=k.split(',').map(Number);return{c,r,v:C[k],X:c*40,Y:FLOOR-(r+1)*40};}).sort((a,b)=>a.c-b.c||a.r-b.r);
     try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(_){}x.mlv=6;x.life=3;x.h0=0;hp=maxHp;x.g=MKBG[D.bg|0]||MKBG[0];x.w=MKW*40;x.S.push({x:-60,y:FLOOR,w:x.w+120,h:90,solid:1,t:'gr'});env.t=0.3;env.rain=0;env.cloud=0.3;x.dr=[];x.pk=[];x.sp=[];x.cn=[];x.fb=[];x.cr=[];x.keys=[0,0,0,0];x.tq=[];x.ti=[];x.tz=[];x.tp=[];x.sg=[];x.gN=0;x.cN=0;x.gG=0;x.cG=0;x.fx=x.w-60;x.fy=FLOOR;let sx=44,sy=FLOOR-44;
@@ -15252,6 +15252,7 @@ XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:
   key(p,a){if((a==='use'||a==='help')&&xm.near&&state==='playing'){mkRead(xm,xm.near);return true;}return/^(cave|aura|help|tree|pot)$/.test(a);},
   jump(p){const x=xm;if(!p.onGround&&(p.jumpCount>=1||x.air>7))return true;p.vy=-MKJ;p.onGround=false;p.on=null;p.jumpCount=1;p.guarding=false;beep(350,0.05,'sine',0.08);spawnParticles(p.x+p.w/2,p.y+p.h,'#d9cdb8',5);return true;}, // 新版75：這個模式只能跳一段，而且跳得比較低
   spd(p){return MKSP;},
+  bk(x){return mk.ret==='ed'?'← 回去修改':'← 回我的關卡';},
   dead(p,o){hp=1;return true;}, // 新版77：這個模式只算被打幾次，再大的傷害也只扣一條命，不走主線的死亡畫面
 
   hurt(p,raw,o){const x=xm;if(o&&o.enemy&&typeof o.srcX==='number'&&mkWallBetween(x,o.srcX,pc(p),p.y,p.y+p.h))return'none';}, // 怪物隔著磚塊或門咬不到人
@@ -15278,13 +15279,13 @@ XG.make={n:'自己做的關卡',i:'🧱',c:'#ffc86a',song:'thunder',one:1,nobar:
         if(s.st===1){s.sk-=dt;if(s.sk<=0){if(q.A==='v'){s.off=1;s.st=3;if(p.on===s){p.on=null;p.onGround=false;}spawnParticles(s.x+20,s.y+20,'#e8e0d0',14);noise(0.1,300,1200,0.18);}else if(q.A==='a'){if(!near(s,-2)){s.off=0;s.st=3;spawnParticles(s.x+20,s.y+20,'#ffffff',14);beep(620,0.07,'triangle',0.12);}}else s.st=2;}}
         if(s.qm>0&&s.st!==2)s.qm-=dt;
         if(s.st===2){s.qm=14;const ox=s.x,oy=s.y;
-          if(q.A==='m'){const tx=clamp(s.x0+q.dx*q.n*40,0,x.w-40),ty=clamp(s.y0+q.dy*q.n*40,Math.min(s.y0,FLOOR-(MKH-1)*40),FLOOR-40),sp=q.S[1]*dt; /* 新版79：機關磚不會跑到關卡外面 */s.x+=clamp(tx-s.x,-sp,sp);s.y+=clamp(ty-s.y,-sp,sp);if(q.dx&&p.on!==s&&p.x+p.w>s.x+1&&p.x<s.x+39&&p.y+p.h>s.y+6&&p.y<s.y+34)p.x=clamp(q.dx>0?s.x+40:s.x-p.w,0,x.w-p.w);if(q.dy<0&&p.x+p.w>s.x+3&&p.x<s.x+37&&p.y+p.h>s.y&&p.y+p.h<s.y+24&&p.vy>=0){p.y=s.y-p.h;p.vy=0;p.on=s;p.onGround=true;}if(s.x===tx&&s.y===ty)s.st=3;}
+          if(q.A==='m'){const tx=clamp(s.x0+q.dx*q.n*40,0,x.w-40),ty=clamp(s.y0+q.dy*q.n*40,Math.min(s.y0,FLOOR-(MKH-1)*40),FLOOR-40),sp=Math.min(q.S[1]*dt,26),rider=p.on===s&&p.onGround,geo=!rider&&p.vy>=0&&Math.abs(p.y+p.h-s.y)<9&&p.x+p.w>s.x+2&&p.x<s.x+38; /* 新版79：機關磚不會跑到關卡外面；新版80：畫面慢的時候一步不超過 26，站在上面的人一定跟著走 */s.x+=clamp(tx-s.x,-sp,sp);s.y+=clamp(ty-s.y,-sp,sp);if(q.dx&&p.on!==s&&p.x+p.w>s.x+1&&p.x<s.x+39&&p.y+p.h>s.y+6&&p.y<s.y+34)p.x=clamp(q.dx>0?s.x+40:s.x-p.w,0,x.w-p.w);if(geo){p.x=clamp(p.x+s.x-ox,0,x.w-p.w);p.y=s.y-p.h;p.vy=0;p.on=s;p.onGround=true;p.jumpCount=0;}else if(q.dy&&rider&&p.x+p.w>s.x+1&&p.x<s.x+39){p.y=s.y-p.h;p.vy=0;p.on=s;p.onGround=true;}else if(q.dy<0&&p.x+p.w>s.x+3&&p.x<s.x+37&&p.y+p.h>s.y&&p.y+p.h<s.y+30&&p.vy>=0){p.y=s.y-p.h;p.vy=0;p.on=s;p.onGround=true;}if(s.x===tx&&s.y===ty)s.st=3;}
           else{s.vy=Math.min(q.S[4],(s.vy||q.S[1]*0.4)+q.S[3]*dt);s.y+=s.vy*dt;const hitP=p.on!==s&&!(p.invTimer>0)&&p.x+p.w>s.x+5&&p.x<s.x+35&&p.y<s.y+40&&p.y+p.h>s.y+30,land=s.y+40>=FLOOR||x.S.some(o=>o!==s&&!o.off&&o.solid&&o.t!=='gr'&&o.x<s.x+38&&o.x+o.w>s.x+2&&o.y<s.y+40&&o.y>s.y);
             if(hitP||land){s.off=1;s.st=3;if(p.on===s){p.on=null;p.onGround=false;}for(let i=0;i<10;i++)particles.push({x:s.x+4+i*3.4,y:s.y+30,vx:(Math.random()-0.5)*4,vy:-Math.random()*3,life:0.8,color:i%2?'#b89a78':'#e8d8c0',r:3});noise(0.14,200,900,0.24);shake(4);if(hitP){hurtPlayer(p,12,{srcX:s.x+20,name:'掉下來的磚塊',min:6,unblockable:true});if(state!=='playing')return;}}}
           s.dx=s.x-ox;s.dy=s.y-oy;if(s.st===3)s.dx=s.dy=0;}}
     }
     {const emb=(X,Y)=>x.S.some(s=>!s.off&&s.solid&&X+p.w-7>s.x&&X+7<s.x+s.w&&Y+p.h-7>s.y&&Y+7<s.y+s.h); // 新版77：被機關磚擠進牆裡不會卡死，會被擠出來並扣一條命
-      if(emb(p.x,p.y)){x.sq=(x.sq||0)+dt;if(x.sq>2){let best=null;for(let d=4;d<=240&&!best;d+=4)for(const[ax,ay]of[[0,-1],[-1,0],[1,0]]){const X=clamp(p.x+ax*d,0,x.w-p.w),Y=p.y+ay*d;if(Y>-24&&!emb(X,Y)){best=[X,Y];break;}}if(best){p.x=best[0];p.y=best[1];p.vy=0;p.on=null;p.onGround=false;}x.sq=0;x.ej=(x.ej||0)+1;if(x.tq.some(s=>s.qm>0)&&!(p.invTimer>0)){hurtPlayer(p,10,{srcX:p.x+16,name:'機關磚夾到',min:6,unblockable:true});if(state!=='playing')return;}}}else x.sq=0;}
+      if(emb(p.x,p.y)){x.sq=(x.sq||0)+1;if(x.sq>=3){let best=null;for(let d=4;d<=240&&!best;d+=4)for(const[ax,ay]of[[0,-1],[-1,0],[1,0]]){const X=clamp(p.x+ax*d,0,x.w-p.w),Y=p.y+ay*d;if(Y>-24&&!emb(X,Y)){best=[X,Y];break;}}if(best){p.x=best[0];p.y=best[1];p.vy=0;p.on=null;p.onGround=false;}x.sq=0;x.ej=(x.ej||0)+1;if(x.tq.some(s=>s.qm>0)&&!(p.invTimer>0)){hurtPlayer(p,10,{srcX:p.x+16,name:'機關磚夾到',min:6,unblockable:true});if(state!=='playing')return;}}}else x.sq=0;}
     if(x.tq.length){if(!x.rd)mkRiders(x);mkRide(x,dt);mkMobs(x,dt);}
     for(const n of x.cn){const dx=cx-(n.X+20);if(Math.abs(dx)<560){n.t-=dt;if(n.t>24)n.d=dx<0?-1:1;if(n.t<=0){n.t=150;x.fb.push({x:n.X+20+n.d*24,y:n.Y+20,vx:n.d*4.2,t:0});noise(0.12,200,900,0.22);spawnParticles(n.X+20+n.d*26,n.Y+20,'#ffb04a',8);}}else n.t=Math.max(n.t,60);}
     for(const f of x.fb){f.x+=f.vx*dt;f.t+=dt;if(f.t>260||f.x<-20||f.x>x.w+20)f.end=1;else if(x.S.some(s=>!s.off&&s.solid&&s.t!=='gr'&&f.x>s.x&&f.x<s.x+s.w&&f.y>s.y&&f.y<s.y+s.h))f.end=2;else if(p.isAttacking&&(f.x-cx)*p.facing>-8&&Math.abs(f.x-cx)<60&&Math.abs(f.y-(p.y+22))<42)f.end=3;else if(!(p.invTimer>0)&&f.x>p.x+3&&f.x<p.x+p.w-3&&f.y>p.y+3&&f.y<p.y+p.h){f.end=2;hurtPlayer(p,10,{srcX:f.x,name:'火球'});if(state!=='playing')return;}if(f.end>1)spawnParticles(f.x,f.y,'#ffb04a',10);if(f.end===3){spawnFloatText(f.x,f.y-14,'砍掉！','#ffe08a');beep(900,0.05,'triangle',0.1);}}
